@@ -227,6 +227,26 @@ namespace ApiMovimientosSociales.Controllers
                     }
                 }
 
+                        var porDistrito = new List<object>();
+
+                        using (SqlCommand cmd = new SqlCommand(@"
+                            SELECT Departamento, Distrito, COUNT(*) AS total
+                            FROM Registros
+                            GROUP BY Departamento, Distrito
+                            ORDER BY Departamento ASC, total DESC, Distrito ASC", conn))
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                       {
+                            while (reader.Read())
+                              {
+                        porDistrito.Add(new
+                                {
+                            departamento = reader["Departamento"]?.ToString() ?? "",
+                            distrito = reader["Distrito"]?.ToString() ?? "",
+                            total = Convert.ToInt32(reader["total"])
+                        });
+                    }
+                }
+
                 var topDistritos = new List<object>();
                 using (SqlCommand cmd = new SqlCommand(@"
                     SELECT TOP 10 Distrito, COUNT(*) AS total
@@ -269,6 +289,7 @@ namespace ApiMovimientosSociales.Controllers
                     totalDepartamentos,
                     totalDistritos,
                     porDepartamento,
+                    porDistrito,
                     topDistritos,
                     distritosBajos
                 });

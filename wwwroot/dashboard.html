@@ -1,14 +1,17 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard General</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
     <style>
         body {
             margin: 0;
-            font-family: Arial,sans-serif;
-            background: linear-gradient(135deg,#4facfe,#00f2fe);
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
             min-height: 100vh;
             padding: 30px;
             box-sizing: border-box;
@@ -50,7 +53,7 @@
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 15px;
         }
 
@@ -89,6 +92,10 @@
             color: white;
         }
 
+        tbody tr:hover {
+            background: #eef7ff;
+        }
+
         button {
             padding: 12px 16px;
             border: none;
@@ -117,25 +124,133 @@
             gap: 20px;
         }
 
-        @media(max-width:900px) {
-            .dos-columnas {
-                grid-template-columns: 1fr;
-            }
-        }
-
         canvas {
             max-height: 420px;
         }
+
+        .indicacion {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* VENTANA EMERGENTE */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal-contenido {
+            background: white;
+            width: 850px;
+            max-width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            border-radius: 15px;
+            padding: 25px;
+            box-sizing: border-box;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+            .modal-header h2 {
+                margin: 0;
+                color: #333;
+            }
+
+        .cerrar {
+            background: #dc3545;
+        }
+
+            .cerrar:hover {
+                background: #b52a37;
+            }
+
+        .resumen-modal {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .barra-fondo {
+            width: 100%;
+            height: 14px;
+            background: #e9ecef;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .barra-progreso {
+            height: 100%;
+            background: #4facfe;
+            border-radius: 8px;
+        }
+
+        .total-final {
+            background: #e8f4ff;
+            font-weight: bold;
+        }
+
+        @media(max-width: 900px) {
+            .dos-columnas {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 15px;
+            }
+        }
+
+        @media(max-width: 500px) {
+            .resumen-modal {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-contenido {
+                padding: 15px;
+            }
+
+            th, td {
+                padding: 7px;
+                font-size: 13px;
+            }
+        }
     </style>
 </head>
+
 <body>
+
     <div class="container">
 
         <div class="topbar">
             <div class="info" id="infoUsuario">Dashboard</div>
+
             <div>
-                <button class="secondary" onclick="volver()">Volver</button>
-                <button onclick="cargarDashboard()">Actualizar</button>
+                <button class="secondary" onclick="volver()">
+                    Volver
+                </button>
+
+                <button onclick="cargarDashboard()">
+                    Actualizar
+                </button>
             </div>
         </div>
 
@@ -143,29 +258,44 @@
 
         <div class="card">
             <div class="grid">
+
                 <div class="box">
                     <h2 id="totalRegistros">0</h2>
                     <p>Total Registros</p>
                 </div>
+
                 <div class="box">
                     <h2 id="totalDepartamentos">0</h2>
                     <p>Departamentos</p>
                 </div>
+
                 <div class="box">
                     <h2 id="totalDistritos">0</h2>
                     <p>Distritos</p>
                 </div>
+
             </div>
         </div>
 
         <div class="card">
+
             <h2>Registros por Departamento</h2>
+
+            <p class="indicacion">
+                Haz clic sobre un departamento de la gráfica
+                para consultar sus registros por distrito.
+            </p>
+
             <canvas id="graficaDepartamentos"></canvas>
+
         </div>
 
         <div class="dos-columnas">
+
             <div class="card">
+
                 <h2>Top 10 Distritos con más registros</h2>
+
                 <table>
                     <thead>
                         <tr>
@@ -173,12 +303,16 @@
                             <th>Total</th>
                         </tr>
                     </thead>
+
                     <tbody id="tablaTopDistritos"></tbody>
                 </table>
+
             </div>
 
             <div class="card">
+
                 <h2>Top 3 Distritos con menos registros</h2>
+
                 <table>
                     <thead>
                         <tr>
@@ -186,19 +320,91 @@
                             <th>Total</th>
                         </tr>
                     </thead>
+
                     <tbody id="tablaDistritosBajos"></tbody>
                 </table>
+
             </div>
+
+        </div>
+
+    </div>
+
+    <!-- VENTANA EMERGENTE POR DEPARTAMENTO -->
+
+    <div class="modal" id="modalDistritos"
+         role="dialog" aria-modal="true"
+         aria-labelledby="tituloDepartamento">
+
+        <div class="modal-contenido">
+
+            <div class="modal-header">
+
+                <h2 id="tituloDepartamento">
+                    Detalle por departamento
+                </h2>
+
+                <button class="cerrar"
+                        onclick="cerrarModal()">
+                    Cerrar
+                </button>
+
+            </div>
+
+            <div class="resumen-modal">
+
+                <div class="box">
+                    <h2 id="modalTotalRegistros">0</h2>
+                    <p>Total de registros</p>
+                </div>
+
+                <div class="box">
+                    <h2 id="modalTotalDistritos">0</h2>
+                    <p>Distritos con registros</p>
+                </div>
+
+            </div>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Distrito</th>
+                        <th>Registros</th>
+                        <th>Participación</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaDetalleDistritos"></tbody>
+
+                <tfoot>
+                    <tr class="total-final">
+                        <td colspan="2">TOTAL</td>
+                        <td id="totalTablaDistritos">0</td>
+                        <td id="totalPorcentaje">0%</td>
+                    </tr>
+                </tfoot>
+
+            </table>
+
         </div>
 
     </div>
 
     <script>
+
         const API_URL = "/api";
+
         let grafica = null;
+        let datosPorDistrito = [];
+        let focoAnterior = null;
 
         document.addEventListener("DOMContentLoaded", () => {
-            const sesion = JSON.parse(localStorage.getItem("usuario"));
+
+            const sesion = JSON.parse(
+                localStorage.getItem("usuario")
+            );
 
             if (!sesion) {
                 alert("Debes iniciar sesión");
@@ -206,96 +412,172 @@
                 return;
             }
 
-            document.getElementById("infoUsuario").textContent = "Usuario: " + sesion.usuario;
+            document.getElementById("infoUsuario").textContent =
+                "Usuario: " + sesion.usuario;
+
             cargarDashboard();
         });
 
+
         async function cargarDashboard() {
+
             try {
-                const response = await fetch(`${API_URL}/Registros/dashboard`);
+
+                const response = await fetch(
+                    `${API_URL}/Registros/dashboard`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Error al consultar la API");
+                }
+
                 const data = await response.json();
 
-                document.getElementById("totalRegistros").textContent = data.totalRegistros || 0;
-                document.getElementById("totalDepartamentos").textContent = data.totalDepartamentos || 0;
-                document.getElementById("totalDistritos").textContent = data.totalDistritos || 0;
+                document.getElementById("totalRegistros").textContent =
+                    data.totalRegistros || 0;
 
-                llenarTablaTopDistritos(data.topDistritos || []);
-                llenarTablaDistritosBajos(data.distritosBajos || []);
-                crearGraficaDepartamentos(data.porDepartamento || []);
+                document.getElementById("totalDepartamentos").textContent =
+                    data.totalDepartamentos || 0;
+
+                document.getElementById("totalDistritos").textContent =
+                    data.totalDistritos || 0;
+
+                datosPorDistrito = Array.isArray(data.porDistrito)
+                    ? data.porDistrito
+                    : [];
+
+                llenarTablaTopDistritos(
+                    data.topDistritos || []
+                );
+
+                llenarTablaDistritosBajos(
+                    data.distritosBajos || []
+                );
+
+                crearGraficaDepartamentos(
+                    data.porDepartamento || []
+                );
+
             } catch (error) {
+
                 console.error(error);
+
                 alert("Error al cargar dashboard");
             }
         }
 
+
         function llenarTablaTopDistritos(lista) {
-            const tabla = document.getElementById("tablaTopDistritos");
-            tabla.innerHTML = "";
 
-            if (!lista.length) {
-                tabla.innerHTML = "<tr><td colspan='2'>Sin datos</td></tr>";
-                return;
-            }
-
-            lista.forEach(item => {
-                tabla.innerHTML += `
-                <tr>
-                    <td>${item.distrito}</td>
-                    <td>${item.total}</td>
-                </tr>
-            `;
-            });
+            llenarTabla("tablaTopDistritos", lista);
         }
+
 
         function llenarTablaDistritosBajos(lista) {
-            const tabla = document.getElementById("tablaDistritosBajos");
+
+            llenarTabla("tablaDistritosBajos", lista);
+        }
+
+
+        function llenarTabla(idTabla, lista) {
+
+            const tabla = document.getElementById(idTabla);
+
             tabla.innerHTML = "";
 
             if (!lista.length) {
-                tabla.innerHTML = "<tr><td colspan='2'>Sin datos</td></tr>";
+
+                tabla.innerHTML =
+                    "<tr><td colspan='2'>Sin datos</td></tr>";
+
                 return;
             }
 
             lista.forEach(item => {
-                tabla.innerHTML += `
-                <tr>
-                    <td>${item.distrito}</td>
-                    <td>${item.total}</td>
-                </tr>
-            `;
+
+                const fila = tabla.insertRow();
+
+                fila.insertCell().textContent = item.distrito;
+                fila.insertCell().textContent = item.total;
+
             });
         }
 
+
         function crearGraficaDepartamentos(lista) {
+
             const etiquetas = lista.map(x => x.departamento);
+
             const valores = lista.map(x => x.total);
 
-            const ctx = document.getElementById("graficaDepartamentos").getContext("2d");
+            const ctx = document
+                .getElementById("graficaDepartamentos")
+                .getContext("2d");
 
             if (grafica) {
                 grafica.destroy();
             }
 
             grafica = new Chart(ctx, {
+
                 type: "bar",
+
                 data: {
+
                     labels: etiquetas,
+
                     datasets: [{
+
                         label: "Cantidad de registros",
+
                         data: valores,
-                        borderWidth: 1
+
+                        backgroundColor: "rgba(54,162,235,0.5)",
+
+                        borderColor: "rgba(54,162,235,1)",
+
+                        borderWidth: 1,
+
+                        hoverBackgroundColor: "#2d7dfc"
+
                     }]
                 },
+
                 options: {
+
                     responsive: true,
+
+                    onClick: function (evento, elementos) {
+
+                        if (elementos.length > 0) {
+
+                            const indice = elementos[0].index;
+
+                            const departamento = etiquetas[indice];
+
+                            mostrarDistritos(departamento);
+                        }
+                    },
+
+                    onHover: function (evento, elementos) {
+
+                        evento.native.target.style.cursor =
+                            elementos.length ? "pointer" : "default";
+                    },
+
                     plugins: {
+
                         legend: {
                             display: true
                         }
                     },
+
                     scales: {
+
                         y: {
+
                             beginAtZero: true,
+
                             ticks: {
                                 precision: 0
                             }
@@ -305,9 +587,145 @@
             });
         }
 
+
+        function normalizarTexto(texto) {
+
+            return String(texto || "")
+                .trim()
+                .toLowerCase();
+        }
+
+
+        function mostrarDistritos(departamento) {
+
+            const lista = datosPorDistrito
+                .filter(x =>
+                    normalizarTexto(x.departamento) ===
+                    normalizarTexto(departamento)
+                )
+                .sort((a, b) => Number(b.total) - Number(a.total));
+
+            const total = lista.reduce(
+                (suma, item) => suma + (Number(item.total) || 0),
+                0
+            );
+
+            document.getElementById("tituloDepartamento").textContent =
+                "Registros por distrito - " + departamento;
+
+            document.getElementById("modalTotalRegistros").textContent =
+                total;
+
+            document.getElementById("modalTotalDistritos").textContent =
+                lista.length;
+
+            document.getElementById("totalTablaDistritos").textContent =
+                total;
+
+            document.getElementById("totalPorcentaje").textContent =
+                total > 0 ? "100%" : "0%";
+
+            const tabla = document.getElementById(
+                "tablaDetalleDistritos"
+            );
+
+            tabla.innerHTML = "";
+
+            if (!lista.length) {
+
+                tabla.innerHTML =
+                    "<tr><td colspan='4'>Sin registros disponibles</td></tr>";
+
+            } else {
+
+                lista.forEach((item, indice) => {
+
+                    const cantidad = Number(item.total) || 0;
+
+                    const porcentaje = total > 0
+                        ? (cantidad / total) * 100
+                        : 0;
+
+                    const fila = tabla.insertRow();
+
+                    fila.insertCell().textContent = indice + 1;
+
+                    fila.insertCell().textContent = item.distrito;
+
+                    fila.insertCell().textContent = cantidad;
+
+                    const celda = fila.insertCell();
+
+                    const texto = document.createElement("span");
+
+                    texto.textContent = porcentaje.toFixed(1) + "%";
+
+                    const fondo = document.createElement("div");
+
+                    fondo.className = "barra-fondo";
+
+                    const barra = document.createElement("div");
+
+                    barra.className = "barra-progreso";
+
+                    barra.style.width = porcentaje + "%";
+
+                    fondo.appendChild(barra);
+
+                    celda.appendChild(texto);
+
+                    celda.appendChild(fondo);
+
+                });
+            }
+
+            focoAnterior = document.activeElement;
+
+            document.getElementById("modalDistritos").style.display =
+                "flex";
+
+            document.body.style.overflow = "hidden";
+
+            document.querySelector(".modal .cerrar").focus();
+        }
+
+
+        function cerrarModal() {
+
+            document.getElementById("modalDistritos").style.display =
+                "none";
+
+            document.body.style.overflow = "";
+
+            if (focoAnterior) {
+                focoAnterior.focus();
+            }
+        }
+
+
+        document.getElementById("modalDistritos")
+            .addEventListener("click", function (evento) {
+
+                if (evento.target === this) {
+                    cerrarModal();
+                }
+            });
+
+
+        document.addEventListener("keydown", function (evento) {
+
+            if (evento.key === "Escape") {
+                cerrarModal();
+            }
+        });
+
+
         function volver() {
+
             window.location.href = "admin.html";
         }
+
     </script>
+
 </body>
 </html>
