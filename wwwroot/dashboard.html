@@ -1,24 +1,25 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard General</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             font-family: Arial, sans-serif;
             background: linear-gradient(135deg, #4facfe, #00f2fe);
             min-height: 100vh;
             padding: 30px;
-            box-sizing: border-box;
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1250px;
             margin: 0 auto;
         }
 
@@ -26,6 +27,10 @@
             text-align: center;
             color: white;
             margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #333;
         }
 
         .topbar {
@@ -44,7 +49,7 @@
         }
 
         .card {
-            background: #fff;
+            background: white;
             border-radius: 15px;
             padding: 25px;
             margin-bottom: 20px;
@@ -53,7 +58,7 @@
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 15px;
         }
 
@@ -66,14 +71,19 @@
 
             .box h2 {
                 margin: 0;
-                font-size: 32px;
+                font-size: 30px;
                 color: #4facfe;
             }
 
             .box p {
-                margin-top: 10px;
+                margin: 10px 0 0;
                 font-weight: bold;
+                font-size: 14px;
             }
+
+        .tabla-responsive {
+            overflow-x: auto;
+        }
 
         table {
             width: 100%;
@@ -83,7 +93,7 @@
 
         th, td {
             border-bottom: 1px solid #ddd;
-            padding: 10px;
+            padding: 12px;
             text-align: left;
         }
 
@@ -94,6 +104,15 @@
 
         tbody tr:hover {
             background: #eef7ff;
+        }
+
+        .fila-departamento {
+            cursor: pointer;
+        }
+
+        .nombre-departamento {
+            color: #247ac4;
+            font-weight: bold;
         }
 
         button {
@@ -110,6 +129,11 @@
                 background: #2d7dfc;
             }
 
+            button:disabled {
+                opacity: 0.6;
+                cursor: wait;
+            }
+
             button.secondary {
                 background: #6c757d;
             }
@@ -124,14 +148,87 @@
             gap: 20px;
         }
 
-        canvas {
-            max-height: 420px;
-        }
-
         .indicacion {
             color: #666;
             font-size: 14px;
-            margin-bottom: 20px;
+        }
+
+        /* BARRAS DE AVANCE */
+
+        .barra-fondo {
+            width: 100%;
+            height: 14px;
+            background: #e9ecef;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .barra-progreso {
+            height: 100%;
+            border-radius: 8px;
+            transition: width 0.4s ease;
+        }
+
+        .rojo {
+            background: #dc3545;
+        }
+
+        .amarillo {
+            background: #eab308;
+        }
+
+        .verde {
+            background: #28a745;
+        }
+
+        .texto-rojo {
+            color: #dc3545 !important;
+        }
+
+        .texto-amarillo {
+            color: #a66b00 !important;
+        }
+
+        .texto-verde {
+            color: #218838 !important;
+        }
+
+        .porcentaje {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .celda-avance {
+            min-width: 160px;
+            width: 25%;
+        }
+
+        .leyenda {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 15px 0;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .punto {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .total-final {
+            background: #e8f4ff;
+            font-weight: bold;
+        }
+
+        .faltantes {
+            color: #dc3545;
+            font-weight: bold;
         }
 
         /* VENTANA EMERGENTE */
@@ -145,18 +242,16 @@
             justify-content: center;
             align-items: center;
             padding: 20px;
-            box-sizing: border-box;
         }
 
         .modal-contenido {
             background: white;
-            width: 850px;
+            width: 1050px;
             max-width: 100%;
-            max-height: 85vh;
+            max-height: 90vh;
             overflow-y: auto;
             border-radius: 15px;
             padding: 25px;
-            box-sizing: border-box;
             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
         }
 
@@ -166,13 +261,16 @@
             align-items: center;
             gap: 10px;
             border-bottom: 1px solid #ddd;
-            padding-bottom: 15px;
+            padding: 15px 0;
             margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
         }
 
             .modal-header h2 {
                 margin: 0;
-                color: #333;
             }
 
         .cerrar {
@@ -185,28 +283,22 @@
 
         .resumen-modal {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
             gap: 15px;
             margin-bottom: 20px;
         }
 
-        .barra-fondo {
-            width: 100%;
-            height: 14px;
-            background: #e9ecef;
-            border-radius: 8px;
-            overflow: hidden;
-        }
+            .resumen-modal .box h2 {
+                font-size: 25px;
+            }
 
-        .barra-progreso {
-            height: 100%;
-            background: #4facfe;
+        .error {
+            display: none;
+            background: #f8d7da;
+            color: #842029;
+            padding: 15px;
             border-radius: 8px;
-        }
-
-        .total-final {
-            background: #e8f4ff;
-            font-weight: bold;
+            margin-bottom: 20px;
         }
 
         @media(max-width: 900px) {
@@ -220,17 +312,25 @@
         }
 
         @media(max-width: 500px) {
-            .resumen-modal {
-                grid-template-columns: 1fr;
-            }
-
-            .modal-contenido {
+            .card, .modal-contenido {
                 padding: 15px;
             }
 
             th, td {
-                padding: 7px;
+                padding: 8px;
                 font-size: 13px;
+            }
+
+            .modal-header h2 {
+                font-size: 18px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .box {
+                padding: 12px;
             }
         }
     </style>
@@ -241,54 +341,157 @@
     <div class="container">
 
         <div class="topbar">
-            <div class="info" id="infoUsuario">Dashboard</div>
+
+            <div class="info" id="infoUsuario">
+                Dashboard
+            </div>
 
             <div>
                 <button class="secondary" onclick="volver()">
                     Volver
                 </button>
 
-                <button onclick="cargarDashboard()">
+                <button id="btnActualizar" onclick="cargarDashboard()">
                     Actualizar
                 </button>
             </div>
+
         </div>
 
         <h1>Dashboard General</h1>
 
+        <div class="error" id="mensajeError"></div>
+
+        <!-- INDICADORES GENERALES -->
+
         <div class="card">
+
             <div class="grid">
 
                 <div class="box">
                     <h2 id="totalRegistros">0</h2>
-                    <p>Total Registros</p>
+                    <p>Total de registros</p>
                 </div>
 
                 <div class="box">
                     <h2 id="totalDepartamentos">0</h2>
-                    <p>Departamentos</p>
+                    <p>Departamentos asignados</p>
                 </div>
 
                 <div class="box">
                     <h2 id="totalDistritos">0</h2>
-                    <p>Distritos</p>
+                    <p>Distritos asignados</p>
+                </div>
+
+                <div class="box">
+                    <h2 id="metaGeneral">0</h2>
+                    <p>Meta general</p>
+                </div>
+
+                <div class="box">
+                    <h2 id="porcentajeGeneral">0%</h2>
+                    <p>Avance general</p>
+
+                    <div class="barra-fondo">
+                        <div id="barraGeneral"
+                             class="barra-progreso rojo"
+                             style="width:0%">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="box">
+                    <h2 id="faltantesGeneral" class="texto-rojo">0</h2>
+                    <p>Registros faltantes</p>
+                </div>
+
+                <div class="box">
+                    <h2 id="distritosCumplidos" class="texto-verde">0</h2>
+                    <p>Distritos con meta cumplida</p>
+                </div>
+
+                <div class="box">
+                    <h2 id="distritosSinRegistros" class="texto-rojo">0</h2>
+                    <p>Distritos sin registros</p>
                 </div>
 
             </div>
+
         </div>
+
+        <!-- AVANCE POR DEPARTAMENTO -->
 
         <div class="card">
 
-            <h2>Registros por Departamento</h2>
+            <h2>Avance por Departamento</h2>
 
             <p class="indicacion">
-                Haz clic sobre un departamento de la gráfica
-                para consultar sus registros por distrito.
+                Haz clic sobre cualquier departamento para
+                consultar el avance de sus distritos.
             </p>
 
-            <canvas id="graficaDepartamentos"></canvas>
+            <div class="leyenda">
+
+                <span>
+                    <i class="punto rojo"></i>
+                    Menos del 50%
+                </span>
+
+                <span>
+                    <i class="punto amarillo"></i>
+                    Del 50% a menos del 100%
+                </span>
+
+                <span>
+                    <i class="punto verde"></i>
+                    Meta cumplida
+                </span>
+
+            </div>
+
+            <div class="tabla-responsive">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Departamento</th>
+                            <th>Distritos</th>
+                            <th>Registros</th>
+                            <th>Meta</th>
+                            <th>Faltantes</th>
+                            <th>Avance</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaDepartamentos"></tbody>
+
+                    <tfoot>
+                        <tr class="total-final">
+                            <td colspan="2">TOTAL</td>
+                            <td id="pieDistritos">0</td>
+                            <td id="pieRegistros">0</td>
+                            <td id="pieMeta">0</td>
+                            <td id="pieFaltantes">0</td>
+                            <td id="pieAvance">0%</td>
+                        </tr>
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+            <p class="indicacion" id="notaCobertura"></p>
+
+            <p class="indicacion">
+                Los registros excedentes de un distrito no
+                compensan los faltantes de otro.
+            </p>
 
         </div>
+
+        <!-- TOP DE DISTRITOS -->
 
         <div class="dos-columnas">
 
@@ -296,16 +499,22 @@
 
                 <h2>Top 10 Distritos con más registros</h2>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Distrito</th>
-                            <th>Total</th>
-                        </tr>
-                    </thead>
+                <div class="tabla-responsive">
 
-                    <tbody id="tablaTopDistritos"></tbody>
-                </table>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Distrito</th>
+                                <th>Registros</th>
+                                <th>Avance</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaTopDistritos"></tbody>
+
+                    </table>
+
+                </div>
 
             </div>
 
@@ -313,16 +522,23 @@
 
                 <h2>Top 3 Distritos con menos registros</h2>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Distrito</th>
-                            <th>Total</th>
-                        </tr>
-                    </thead>
+                <div class="tabla-responsive">
 
-                    <tbody id="tablaDistritosBajos"></tbody>
-                </table>
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Distrito</th>
+                                <th>Registros</th>
+                                <th>Avance</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaDistritosBajos"></tbody>
+
+                    </table>
+
+                </div>
 
             </div>
 
@@ -330,10 +546,12 @@
 
     </div>
 
-    <!-- VENTANA EMERGENTE POR DEPARTAMENTO -->
+    <!-- VENTANA EMERGENTE DE DISTRITOS -->
 
-    <div class="modal" id="modalDistritos"
-         role="dialog" aria-modal="true"
+    <div class="modal"
+         id="modalDistritos"
+         role="dialog"
+         aria-modal="true"
          aria-labelledby="tituloDepartamento">
 
         <div class="modal-contenido">
@@ -344,8 +562,7 @@
                     Detalle por departamento
                 </h2>
 
-                <button class="cerrar"
-                        onclick="cerrarModal()">
+                <button class="cerrar" onclick="cerrarModal()">
                     Cerrar
                 </button>
 
@@ -360,33 +577,69 @@
 
                 <div class="box">
                     <h2 id="modalTotalDistritos">0</h2>
-                    <p>Distritos con registros</p>
+                    <p>Distritos asignados</p>
+                </div>
+
+                <div class="box">
+                    <h2 id="modalMeta">0</h2>
+                    <p>Meta departamental</p>
+                </div>
+
+                <div class="box">
+                    <h2 id="modalAvance">0%</h2>
+                    <p>Avance departamental</p>
+                </div>
+
+                <div class="box">
+                    <h2 id="modalFaltantes" class="texto-rojo">0</h2>
+                    <p>Registros faltantes</p>
+                </div>
+
+                <div class="box">
+                    <h2 id="modalCumplidos" class="texto-verde">0</h2>
+                    <p>Distritos cumplidos</p>
                 </div>
 
             </div>
 
-            <table>
+            <div class="tabla-responsive">
 
-                <thead>
-                    <tr>
-                        <th>N°</th>
-                        <th>Distrito</th>
-                        <th>Registros</th>
-                        <th>Participación</th>
-                    </tr>
-                </thead>
+                <table>
 
-                <tbody id="tablaDetalleDistritos"></tbody>
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Distrito</th>
+                            <th>Registros</th>
+                            <th>Meta</th>
+                            <th>Faltantes</th>
+                            <th>Avance</th>
+                        </tr>
+                    </thead>
 
-                <tfoot>
-                    <tr class="total-final">
-                        <td colspan="2">TOTAL</td>
-                        <td id="totalTablaDistritos">0</td>
-                        <td id="totalPorcentaje">0%</td>
-                    </tr>
-                </tfoot>
+                    <tbody id="tablaDetalleDistritos"></tbody>
 
-            </table>
+                    <tfoot>
+
+                        <tr class="total-final">
+
+                            <td colspan="2">TOTAL</td>
+
+                            <td id="totalTablaDistritos">0</td>
+
+                            <td id="totalMetaDistritos">0</td>
+
+                            <td id="totalFaltantesDistritos">0</td>
+
+                            <td id="totalPorcentaje">0%</td>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
 
         </div>
 
@@ -396,19 +649,33 @@
 
         const API_URL = "/api";
 
-        let grafica = null;
         let datosPorDistrito = [];
+        let datosPorDepartamento = [];
         let focoAnterior = null;
+        let departamentoSeleccionado = null;
+
+        // =====================================
+        // INICIO
+        // =====================================
 
         document.addEventListener("DOMContentLoaded", () => {
 
-            const sesion = JSON.parse(
-                localStorage.getItem("usuario")
-            );
+            let sesion = null;
+
+            try {
+                sesion = JSON.parse(
+                    localStorage.getItem("usuario")
+                );
+            } catch (error) {
+                console.error(error);
+            }
 
             if (!sesion) {
+
                 alert("Debes iniciar sesión");
+
                 window.location.href = "index.html";
+
                 return;
             }
 
@@ -416,70 +683,427 @@
                 "Usuario: " + sesion.usuario;
 
             cargarDashboard();
+
         });
 
+        // =====================================
+        // FUNCIONES AUXILIARES
+        // =====================================
+
+        function numero(valor) {
+
+            const n = Number(valor);
+
+            return Number.isFinite(n) ? n : 0;
+        }
+
+        function formatoNumero(valor) {
+
+            return numero(valor).toLocaleString("en-US");
+        }
+
+        function formatoPorcentaje(valor) {
+
+            return numero(valor).toFixed(1) + "%";
+        }
+
+        function escribir(id, valor) {
+
+            document.getElementById(id).textContent = valor;
+        }
+
+        function normalizarTexto(texto) {
+
+            return String(texto || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim()
+                .toLowerCase();
+        }
+
+        function obtenerEstado(porcentaje) {
+
+            porcentaje = numero(porcentaje);
+
+            if (porcentaje >= 100) {
+                return "verde";
+            }
+
+            if (porcentaje >= 50) {
+                return "amarillo";
+            }
+
+            return "rojo";
+        }
+
+        function colorearTexto(id, porcentaje) {
+
+            const elemento = document.getElementById(id);
+
+            elemento.classList.remove(
+                "texto-rojo",
+                "texto-amarillo",
+                "texto-verde"
+            );
+
+            elemento.classList.add(
+                "texto-" + obtenerEstado(porcentaje)
+            );
+        }
+
+        // =====================================
+        // CARGAR DASHBOARD DESDE API
+        // =====================================
 
         async function cargarDashboard() {
+
+            const boton = document.getElementById("btnActualizar");
+
+            const mensaje = document.getElementById("mensajeError");
+
+            boton.disabled = true;
+            boton.textContent = "Cargando...";
+
+            mensaje.style.display = "none";
 
             try {
 
                 const response = await fetch(
-                    `${API_URL}/Registros/dashboard`
+                    `${API_URL}/Registros/dashboard`,
+                    { cache: "no-store" }
                 );
 
                 if (!response.ok) {
-                    throw new Error("Error al consultar la API");
+
+                    throw new Error(
+                        "Error HTTP " + response.status
+                    );
                 }
 
                 const data = await response.json();
 
-                document.getElementById("totalRegistros").textContent =
-                    data.totalRegistros || 0;
+                if (
+                    !Array.isArray(data.porDepartamento) ||
+                    !Array.isArray(data.porDistrito) ||
+                    data.metaGeneral == null ||
+                    data.porcentajeGeneral == null
+                ) {
 
-                document.getElementById("totalDepartamentos").textContent =
-                    data.totalDepartamentos || 0;
+                    throw new Error(
+                        "La API no contiene los nuevos campos de metas."
+                    );
+                }
 
-                document.getElementById("totalDistritos").textContent =
-                    data.totalDistritos || 0;
+                datosPorDistrito = data.porDistrito;
 
-                datosPorDistrito = Array.isArray(data.porDistrito)
-                    ? data.porDistrito
-                    : [];
+                datosPorDepartamento = data.porDepartamento;
 
-                llenarTablaTopDistritos(
+                // INDICADORES GENERALES
+
+                escribir(
+                    "totalRegistros",
+                    formatoNumero(data.totalRegistros)
+                );
+
+                escribir(
+                    "totalDepartamentos",
+                    formatoNumero(data.totalDepartamentosAsignados)
+                );
+
+                escribir(
+                    "totalDistritos",
+                    formatoNumero(data.totalDistritosAsignados)
+                );
+
+                escribir(
+                    "metaGeneral",
+                    formatoNumero(data.metaGeneral)
+                );
+
+                escribir(
+                    "porcentajeGeneral",
+                    formatoPorcentaje(data.porcentajeGeneral)
+                );
+
+                escribir(
+                    "faltantesGeneral",
+                    formatoNumero(data.faltantesGeneral)
+                );
+
+                escribir(
+                    "distritosCumplidos",
+                    formatoNumero(data.totalDistritosCumplidos)
+                );
+
+                escribir(
+                    "distritosSinRegistros",
+                    formatoNumero(data.totalDistritosSinRegistros)
+                );
+
+                colorearTexto(
+                    "porcentajeGeneral",
+                    data.porcentajeGeneral
+                );
+
+                const barraGeneral =
+                    document.getElementById("barraGeneral");
+
+                barraGeneral.className =
+                    "barra-progreso " +
+                    obtenerEstado(data.porcentajeGeneral);
+
+                barraGeneral.style.width =
+                    Math.max(
+                        0,
+                        Math.min(
+                            100,
+                            numero(data.porcentajeGeneral)
+                        )
+                    ) + "%";
+
+                // TABLAS
+
+                llenarDepartamentos(datosPorDepartamento);
+
+                llenarTablaDistritos(
+                    "tablaTopDistritos",
                     data.topDistritos || []
                 );
 
-                llenarTablaDistritosBajos(
+                llenarTablaDistritos(
+                    "tablaDistritosBajos",
                     data.distritosBajos || []
                 );
 
-                crearGraficaDepartamentos(
-                    data.porDepartamento || []
+                // TOTALES DEPARTAMENTALES
+
+                const registrosAsignados =
+                    datosPorDepartamento.reduce(
+                        (suma, item) => suma + numero(item.total),
+                        0
+                    );
+
+                escribir(
+                    "pieDistritos",
+                    formatoNumero(data.totalDistritosAsignados)
                 );
+
+                escribir(
+                    "pieRegistros",
+                    formatoNumero(registrosAsignados)
+                );
+
+                escribir(
+                    "pieMeta",
+                    formatoNumero(data.metaGeneral)
+                );
+
+                escribir(
+                    "pieFaltantes",
+                    formatoNumero(data.faltantesGeneral)
+                );
+
+                escribir(
+                    "pieAvance",
+                    formatoPorcentaje(data.porcentajeGeneral)
+                );
+
+                const diferencia =
+                    numero(data.totalRegistros) - registrosAsignados;
+
+                escribir(
+                    "notaCobertura",
+                    diferencia !== 0
+                        ? "Diferencia entre registros generales y asignados: "
+                        + formatoNumero(diferencia)
+                        + ". Revisar asignaciones de distritos."
+                        : "La meta general corresponde a los distritos asignados."
+                );
+
+                // ACTUALIZAR MODAL SI ESTÁ ABIERTO
+
+                if (departamentoSeleccionado) {
+
+                    const departamento =
+                        datosPorDepartamento.find(d =>
+                            normalizarTexto(d.departamento) ===
+                            normalizarTexto(departamentoSeleccionado)
+                        );
+
+                    if (departamento) {
+
+                        mostrarDistritos(
+                            departamento.departamento
+                        );
+
+                    } else {
+
+                        cerrarModal();
+                    }
+                }
 
             } catch (error) {
 
                 console.error(error);
 
-                alert("Error al cargar dashboard");
+                mensaje.textContent =
+                    "No se pudo actualizar el Dashboard: " +
+                    error.message;
+
+                mensaje.style.display = "block";
+
+            } finally {
+
+                boton.disabled = false;
+
+                boton.textContent = "Actualizar";
             }
         }
 
+        // =====================================
+        // CREAR BARRA DE AVANCE
+        // =====================================
 
-        function llenarTablaTopDistritos(lista) {
+        function crearBarraAvance(celda, porcentaje) {
 
-            llenarTabla("tablaTopDistritos", lista);
+            porcentaje = numero(porcentaje);
+
+            const estado = obtenerEstado(porcentaje);
+
+            const texto = document.createElement("span");
+
+            texto.className =
+                "porcentaje texto-" + estado;
+
+            texto.textContent =
+                formatoPorcentaje(porcentaje);
+
+            const fondo = document.createElement("div");
+
+            fondo.className = "barra-fondo";
+
+            const barra = document.createElement("div");
+
+            barra.className =
+                "barra-progreso " + estado;
+
+            barra.style.width =
+                Math.max(
+                    0,
+                    Math.min(100, porcentaje)
+                ) + "%";
+
+            fondo.appendChild(barra);
+
+            celda.appendChild(texto);
+
+            celda.appendChild(fondo);
         }
 
+        // =====================================
+        // TABLA DE DEPARTAMENTOS
+        // =====================================
 
-        function llenarTablaDistritosBajos(lista) {
+        function llenarDepartamentos(lista) {
 
-            llenarTabla("tablaDistritosBajos", lista);
+            const tabla =
+                document.getElementById("tablaDepartamentos");
+
+            tabla.innerHTML = "";
+
+            if (!lista.length) {
+
+                tabla.innerHTML =
+                    "<tr><td colspan='7'>Sin datos</td></tr>";
+
+                return;
+            }
+
+            const ordenados = [...lista].sort((a, b) =>
+
+                numero(b.porcentajeAvance) -
+                numero(a.porcentajeAvance) ||
+
+                numero(b.total) -
+                numero(a.total)
+
+            );
+
+            ordenados.forEach((item, indice) => {
+
+                const fila = tabla.insertRow();
+
+                fila.className = "fila-departamento";
+
+                fila.tabIndex = 0;
+
+                fila.title =
+                    "Ver distritos de " + item.departamento;
+
+                fila.insertCell().textContent = indice + 1;
+
+                const nombre = fila.insertCell();
+
+                nombre.className = "nombre-departamento";
+
+                nombre.textContent =
+                    item.departamento + " ›";
+
+                fila.insertCell().textContent =
+                    formatoNumero(item.totalDistritos);
+
+                fila.insertCell().textContent =
+                    formatoNumero(item.total);
+
+                fila.insertCell().textContent =
+                    formatoNumero(item.meta);
+
+                const faltantes = fila.insertCell();
+
+                faltantes.textContent =
+                    formatoNumero(item.faltantes);
+
+                if (numero(item.faltantes) > 0) {
+                    faltantes.className = "faltantes";
+                }
+
+                const avance = fila.insertCell();
+
+                avance.className = "celda-avance";
+
+                crearBarraAvance(
+                    avance,
+                    item.porcentajeAvance
+                );
+
+                fila.addEventListener("click", () => {
+
+                    mostrarDistritos(item.departamento);
+
+                });
+
+                fila.addEventListener("keydown", evento => {
+
+                    if (
+                        evento.key === "Enter" ||
+                        evento.key === " "
+                    ) {
+
+                        evento.preventDefault();
+
+                        mostrarDistritos(item.departamento);
+                    }
+
+                });
+
+            });
         }
 
+        // =====================================
+        // TOP 10 Y TOP 3
+        // =====================================
 
-        function llenarTabla(idTabla, lista) {
+        function llenarTablaDistritos(idTabla, lista) {
 
             const tabla = document.getElementById(idTabla);
 
@@ -488,7 +1112,7 @@
             if (!lista.length) {
 
                 tabla.innerHTML =
-                    "<tr><td colspan='2'>Sin datos</td></tr>";
+                    "<tr><td colspan='3'>Sin datos</td></tr>";
 
                 return;
             }
@@ -497,154 +1121,111 @@
 
                 const fila = tabla.insertRow();
 
-                fila.insertCell().textContent = item.distrito;
-                fila.insertCell().textContent = item.total;
+                const nombre = fila.insertCell();
+
+                nombre.textContent = item.distrito;
+
+                nombre.title = item.departamento || "";
+
+                fila.insertCell().textContent =
+                    formatoNumero(item.total);
+
+                crearBarraAvance(
+                    fila.insertCell(),
+                    item.porcentajeAvance
+                );
 
             });
         }
 
-
-        function crearGraficaDepartamentos(lista) {
-
-            const etiquetas = lista.map(x => x.departamento);
-
-            const valores = lista.map(x => x.total);
-
-            const ctx = document
-                .getElementById("graficaDepartamentos")
-                .getContext("2d");
-
-            if (grafica) {
-                grafica.destroy();
-            }
-
-            grafica = new Chart(ctx, {
-
-                type: "bar",
-
-                data: {
-
-                    labels: etiquetas,
-
-                    datasets: [{
-
-                        label: "Cantidad de registros",
-
-                        data: valores,
-
-                        backgroundColor: "rgba(54,162,235,0.5)",
-
-                        borderColor: "rgba(54,162,235,1)",
-
-                        borderWidth: 1,
-
-                        hoverBackgroundColor: "#2d7dfc"
-
-                    }]
-                },
-
-                options: {
-
-                    responsive: true,
-
-                    onClick: function (evento, elementos) {
-
-                        if (elementos.length > 0) {
-
-                            const indice = elementos[0].index;
-
-                            const departamento = etiquetas[indice];
-
-                            mostrarDistritos(departamento);
-                        }
-                    },
-
-                    onHover: function (evento, elementos) {
-
-                        evento.native.target.style.cursor =
-                            elementos.length ? "pointer" : "default";
-                    },
-
-                    plugins: {
-
-                        legend: {
-                            display: true
-                        }
-                    },
-
-                    scales: {
-
-                        y: {
-
-                            beginAtZero: true,
-
-                            ticks: {
-                                precision: 0
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-
-        function normalizarTexto(texto) {
-
-            return String(texto || "")
-                .trim()
-                .toLowerCase();
-        }
-
+        // =====================================
+        // MOSTRAR DISTRITOS DE UN DEPARTAMENTO
+        // =====================================
 
         function mostrarDistritos(departamento) {
 
-            const lista = datosPorDistrito
-                .filter(x =>
+            const datosDepartamento =
+                datosPorDepartamento.find(x =>
+
                     normalizarTexto(x.departamento) ===
                     normalizarTexto(departamento)
+
+                );
+
+            if (!datosDepartamento) {
+                return;
+            }
+
+            const lista = datosPorDistrito
+
+                .filter(x =>
+
+                    normalizarTexto(x.departamento) ===
+                    normalizarTexto(departamento)
+
                 )
-                .sort((a, b) => Number(b.total) - Number(a.total));
 
-            const total = lista.reduce(
-                (suma, item) => suma + (Number(item.total) || 0),
-                0
+                .sort((a, b) =>
+
+                    numero(b.total) - numero(a.total)
+
+                );
+
+            departamentoSeleccionado = departamento;
+
+            escribir(
+                "tituloDepartamento",
+                "Avance por distrito - " + departamento
             );
 
-            document.getElementById("tituloDepartamento").textContent =
-                "Registros por distrito - " + departamento;
-
-            document.getElementById("modalTotalRegistros").textContent =
-                total;
-
-            document.getElementById("modalTotalDistritos").textContent =
-                lista.length;
-
-            document.getElementById("totalTablaDistritos").textContent =
-                total;
-
-            document.getElementById("totalPorcentaje").textContent =
-                total > 0 ? "100%" : "0%";
-
-            const tabla = document.getElementById(
-                "tablaDetalleDistritos"
+            escribir(
+                "modalTotalRegistros",
+                formatoNumero(datosDepartamento.total)
             );
+
+            escribir(
+                "modalTotalDistritos",
+                formatoNumero(datosDepartamento.totalDistritos)
+            );
+
+            escribir(
+                "modalMeta",
+                formatoNumero(datosDepartamento.meta)
+            );
+
+            escribir(
+                "modalAvance",
+                formatoPorcentaje(datosDepartamento.porcentajeAvance)
+            );
+
+            escribir(
+                "modalFaltantes",
+                formatoNumero(datosDepartamento.faltantes)
+            );
+
+            escribir(
+                "modalCumplidos",
+                formatoNumero(datosDepartamento.distritosCumplidos)
+            );
+
+            colorearTexto(
+                "modalAvance",
+                datosDepartamento.porcentajeAvance
+            );
+
+            const tabla =
+                document.getElementById("tablaDetalleDistritos");
 
             tabla.innerHTML = "";
 
             if (!lista.length) {
 
                 tabla.innerHTML =
-                    "<tr><td colspan='4'>Sin registros disponibles</td></tr>";
+                    "<tr><td colspan='6'>Sin distritos asignados</td></tr>";
 
             } else {
 
                 lista.forEach((item, indice) => {
-
-                    const cantidad = Number(item.total) || 0;
-
-                    const porcentaje = total > 0
-                        ? (cantidad / total) * 100
-                        : 0;
 
                     const fila = tabla.insertRow();
 
@@ -652,73 +1233,121 @@
 
                     fila.insertCell().textContent = item.distrito;
 
-                    fila.insertCell().textContent = cantidad;
+                    fila.insertCell().textContent =
+                        formatoNumero(item.total);
 
-                    const celda = fila.insertCell();
+                    fila.insertCell().textContent =
+                        formatoNumero(item.meta);
 
-                    const texto = document.createElement("span");
+                    const faltantes = fila.insertCell();
 
-                    texto.textContent = porcentaje.toFixed(1) + "%";
+                    faltantes.textContent =
+                        formatoNumero(item.faltantes);
 
-                    const fondo = document.createElement("div");
+                    if (numero(item.faltantes) > 0) {
 
-                    fondo.className = "barra-fondo";
+                        faltantes.className = "faltantes";
+                    }
 
-                    const barra = document.createElement("div");
+                    const avance = fila.insertCell();
 
-                    barra.className = "barra-progreso";
+                    avance.className = "celda-avance";
 
-                    barra.style.width = porcentaje + "%";
-
-                    fondo.appendChild(barra);
-
-                    celda.appendChild(texto);
-
-                    celda.appendChild(fondo);
+                    crearBarraAvance(
+                        avance,
+                        item.porcentajeAvance
+                    );
 
                 });
             }
 
-            focoAnterior = document.activeElement;
+            // TOTALES DEL DEPARTAMENTO
 
-            document.getElementById("modalDistritos").style.display =
-                "flex";
+            escribir(
+                "totalTablaDistritos",
+                formatoNumero(datosDepartamento.total)
+            );
+
+            escribir(
+                "totalMetaDistritos",
+                formatoNumero(datosDepartamento.meta)
+            );
+
+            escribir(
+                "totalFaltantesDistritos",
+                formatoNumero(datosDepartamento.faltantes)
+            );
+
+            escribir(
+                "totalPorcentaje",
+                formatoPorcentaje(datosDepartamento.porcentajeAvance)
+            );
+
+            const modal =
+                document.getElementById("modalDistritos");
+
+            if (modal.style.display !== "flex") {
+
+                focoAnterior = document.activeElement;
+            }
+
+            modal.style.display = "flex";
 
             document.body.style.overflow = "hidden";
 
             document.querySelector(".modal .cerrar").focus();
         }
 
+        // =====================================
+        // CERRAR VENTANA EMERGENTE
+        // =====================================
 
         function cerrarModal() {
 
-            document.getElementById("modalDistritos").style.display =
-                "none";
+            const modal =
+                document.getElementById("modalDistritos");
+
+            if (modal.style.display !== "flex") {
+                return;
+            }
+
+            modal.style.display = "none";
 
             document.body.style.overflow = "";
 
-            if (focoAnterior) {
+            departamentoSeleccionado = null;
+
+            if (focoAnterior && focoAnterior.isConnected) {
+
                 focoAnterior.focus();
             }
+
+            focoAnterior = null;
         }
 
-
         document.getElementById("modalDistritos")
+
             .addEventListener("click", function (evento) {
 
                 if (evento.target === this) {
+
                     cerrarModal();
                 }
-            });
 
+            });
 
         document.addEventListener("keydown", function (evento) {
 
             if (evento.key === "Escape") {
+
                 cerrarModal();
             }
+
         });
 
+        // =====================================
+        // REGRESAR A ADMINISTRACIÓN
+        // =====================================
 
         function volver() {
 

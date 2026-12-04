@@ -1,6 +1,7 @@
 ﻿using ClosedXML.Excel;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using System.Linq;
 
 namespace ApiMovimientosSociales.Controllers
 {
@@ -10,13 +11,24 @@ namespace ApiMovimientosSociales.Controllers
     {
         private readonly string _connectionString;
 
+        // META GENERAL POR DISTRITO
+        // Cambiar este valor cuando se necesite aumentar la meta.
+        private const int META_DISTRITO = 10;
+
         public RegistrosController(IConfiguration configuration)
         {
             _connectionString = configuration.GetConnectionString("DefaultConnection") ?? "";
         }
 
+        // ==========================================
+        // LISTAR REGISTROS
+        // ==========================================
+
         [HttpGet("listar")]
-        public IActionResult ListarRegistros([FromQuery] string? rol, [FromQuery] string? departamento, [FromQuery] string? distrito)
+        public IActionResult ListarRegistros(
+            [FromQuery] string? rol,
+            [FromQuery] string? departamento,
+            [FromQuery] string? distrito)
         {
             try
             {
@@ -25,7 +37,9 @@ namespace ApiMovimientosSociales.Controllers
                 using SqlConnection conn = new SqlConnection(_connectionString);
                 conn.Open();
 
-                string query = @"SELECT Id, Nombres, Apellidos, DUI, Telefono, Cargo, Comunidad, Departamento, Distrito
+                string query = @"SELECT Id, Nombres, Apellidos, DUI,
+                                        Telefono, Cargo, Comunidad,
+                                        Departamento, Distrito
                                  FROM Registros";
 
                 if (!string.IsNullOrWhiteSpace(rol) &&
@@ -80,9 +94,17 @@ namespace ApiMovimientosSociales.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { mensaje = "Error al listar registros", error = ex.Message });
+                return StatusCode(500, new
+                {
+                    mensaje = "Error al listar registros",
+                    error = ex.Message
+                });
             }
         }
+
+        // ==========================================
+        // CREAR REGISTRO
+        // ==========================================
 
         [HttpPost("crear")]
         public IActionResult CrearRegistro([FromBody] Registro nuevo)
@@ -93,9 +115,11 @@ namespace ApiMovimientosSociales.Controllers
                 conn.Open();
 
                 string query = @"INSERT INTO Registros
-                                (Nombres, Apellidos, DUI, Telefono, Cargo, Comunidad, Departamento, Distrito)
-                                VALUES
-                                (@nombres, @apellidos, @dui, @telefono, @cargo, @comunidad, @departamento, @distrito)";
+                    (Nombres, Apellidos, DUI, Telefono, Cargo,
+                     Comunidad, Departamento, Distrito)
+                    VALUES
+                    (@nombres, @apellidos, @dui, @telefono,
+                     @cargo, @comunidad, @departamento, @distrito)";
 
                 using SqlCommand cmd = new SqlCommand(query, conn);
 
@@ -110,16 +134,28 @@ namespace ApiMovimientosSociales.Controllers
 
                 cmd.ExecuteNonQuery();
 
-                return Ok(new { mensaje = "Registro creado correctamente" });
+                return Ok(new
+                {
+                    mensaje = "Registro creado correctamente"
+                });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { mensaje = "Error al crear registro", error = ex.Message });
+                return StatusCode(500, new
+                {
+                    mensaje = "Error al crear registro",
+                    error = ex.Message
+                });
             }
         }
 
+        // ==========================================
+        // EDITAR REGISTRO
+        // ==========================================
+
         [HttpPut("editar/{id}")]
-        public IActionResult EditarRegistro(int id, [FromBody] Registro datos)
+        public IActionResult EditarRegistro(
+            int id, [FromBody] Registro datos)
         {
             try
             {
@@ -152,15 +188,31 @@ namespace ApiMovimientosSociales.Controllers
                 int filas = cmd.ExecuteNonQuery();
 
                 if (filas > 0)
-                    return Ok(new { mensaje = "Registro actualizado correctamente" });
+                {
+                    return Ok(new
+                    {
+                        mensaje = "Registro actualizado correctamente"
+                    });
+                }
 
-                return NotFound(new { mensaje = "Registro no encontrado" });
+                return NotFound(new
+                {
+                    mensaje = "Registro no encontrado"
+                });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { mensaje = "Error al editar registro", error = ex.Message });
+                return StatusCode(500, new
+                {
+                    mensaje = "Error al editar registro",
+                    error = ex.Message
+                });
             }
         }
+
+        // ==========================================
+        // ELIMINAR REGISTRO
+        // ==========================================
 
         [HttpDelete("eliminar/{id}")]
         public IActionResult EliminarRegistro(int id)
@@ -173,20 +225,37 @@ namespace ApiMovimientosSociales.Controllers
                 string query = "DELETE FROM Registros WHERE Id = @id";
 
                 using SqlCommand cmd = new SqlCommand(query, conn);
+
                 cmd.Parameters.AddWithValue("@id", id);
 
                 int filas = cmd.ExecuteNonQuery();
 
                 if (filas > 0)
-                    return Ok(new { mensaje = "Registro eliminado correctamente" });
+                {
+                    return Ok(new
+                    {
+                        mensaje = "Registro eliminado correctamente"
+                    });
+                }
 
-                return NotFound(new { mensaje = "Registro no encontrado" });
+                return NotFound(new
+                {
+                    mensaje = "Registro no encontrado"
+                });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { mensaje = "Error al eliminar registro", error = ex.Message });
+                return StatusCode(500, new
+                {
+                    mensaje = "Error al eliminar registro",
+                    error = ex.Message
+                });
             }
         }
+
+        // ==========================================
+        // DASHBOARD GENERAL
+        // ==========================================
 
         [HttpGet("dashboard")]
         public IActionResult Dashboard()
@@ -200,105 +269,269 @@ namespace ApiMovimientosSociales.Controllers
                 int totalDepartamentos;
                 int totalDistritos;
 
-                using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM Registros", conn))
+                // TOTAL DE REGISTROS
+
+                using (SqlCommand cmd = new SqlCommand(
+                    "SELECT COUNT(*) FROM Registros", conn))
+                {
                     totalRegistros = Convert.ToInt32(cmd.ExecuteScalar());
+                }
 
-                using (SqlCommand cmd = new SqlCommand("SELECT COUNT(DISTINCT Departamento) FROM Registros", conn))
+                // DEPARTAMENTOS CON REGISTROS
+
+                using (SqlCommand cmd = new SqlCommand(
+                    "SELECT COUNT(DISTINCT Departamento) FROM Registros", conn))
+                {
                     totalDepartamentos = Convert.ToInt32(cmd.ExecuteScalar());
+                }
 
-                using (SqlCommand cmd = new SqlCommand("SELECT COUNT(DISTINCT Distrito) FROM Registros", conn))
+                // DISTRITOS CON REGISTROS
+
+                using (SqlCommand cmd = new SqlCommand(
+                    "SELECT COUNT(DISTINCT Distrito) FROM Registros", conn))
+                {
                     totalDistritos = Convert.ToInt32(cmd.ExecuteScalar());
+                }
 
-                var porDepartamento = new List<object>();
-                using (SqlCommand cmd = new SqlCommand(@"
-                    SELECT Departamento, COUNT(*) AS total
-                    FROM Registros
-                    GROUP BY Departamento
-                    ORDER BY total DESC", conn))
+                // ==========================================
+                // DISTRITOS ASIGNADOS Y SUS REGISTROS
+                // ==========================================
+
+                var distritos = new List<(
+                    string departamento,
+                    string distrito,
+                    int total)>();
+
+                string query = @"
+                    WITH Distritos AS (
+                        SELECT DISTINCT
+                            TRIM(Departamento)
+                                COLLATE Latin1_General_CI_AI AS Departamento,
+                            UPPER(TRIM(Distrito))
+                                COLLATE Latin1_General_CI_AI AS Distrito
+                        FROM Usuarios
+                        WHERE Distrito IS NOT NULL
+                          AND TRIM(Distrito) <> ''
+                          AND Departamento IS NOT NULL
+                          AND TRIM(Departamento) <> ''
+                    ),
+                    Conteo AS (
+                        SELECT
+                            TRIM(Departamento)
+                                COLLATE Latin1_General_CI_AI AS Departamento,
+                            UPPER(TRIM(Distrito))
+                                COLLATE Latin1_General_CI_AI AS Distrito,
+                            COUNT(*) AS TotalRegistros
+                        FROM Registros
+                        GROUP BY
+                            TRIM(Departamento)
+                                COLLATE Latin1_General_CI_AI,
+                            UPPER(TRIM(Distrito))
+                                COLLATE Latin1_General_CI_AI
+                    )
+                    SELECT
+                        d.Departamento,
+                        d.Distrito,
+                        ISNULL(r.TotalRegistros, 0) AS Total
+                    FROM Distritos d
+                    LEFT JOIN Conteo r
+                        ON d.Departamento = r.Departamento
+                        AND d.Distrito = r.Distrito
+                    ORDER BY
+                        d.Departamento,
+                        Total DESC,
+                        d.Distrito";
+
+                using (SqlCommand cmd = new SqlCommand(query, conn))
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
-                        porDepartamento.Add(new
-                        {
-                            departamento = reader["Departamento"]?.ToString() ?? "",
-                            total = Convert.ToInt32(reader["total"])
-                        });
+                        distritos.Add((
+                            reader["Departamento"]?.ToString() ?? "",
+                            reader["Distrito"]?.ToString() ?? "",
+                            Convert.ToInt32(reader["Total"])
+                        ));
                     }
                 }
 
-                        var porDistrito = new List<object>();
+                // ==========================================
+                // AVANCE POR DISTRITO
+                // ==========================================
 
-                        using (SqlCommand cmd = new SqlCommand(@"
-                            SELECT Departamento, Distrito, COUNT(*) AS total
-                            FROM Registros
-                            GROUP BY Departamento, Distrito
-                            ORDER BY Departamento ASC, total DESC, Distrito ASC", conn))
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                       {
-                            while (reader.Read())
-                              {
-                        porDistrito.Add(new
-                                {
-                            departamento = reader["Departamento"]?.ToString() ?? "",
-                            distrito = reader["Distrito"]?.ToString() ?? "",
-                            total = Convert.ToInt32(reader["total"])
-                        });
-                    }
-                }
-
-                var topDistritos = new List<object>();
-                using (SqlCommand cmd = new SqlCommand(@"
-                    SELECT TOP 10 Distrito, COUNT(*) AS total
-                    FROM Registros
-                    GROUP BY Distrito
-                    ORDER BY total DESC, Distrito ASC", conn))
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                var porDistrito = distritos.Select(d => new
                 {
-                    while (reader.Read())
-                    {
-                        topDistritos.Add(new
-                        {
-                            distrito = reader["Distrito"]?.ToString() ?? "",
-                            total = Convert.ToInt32(reader["total"])
-                        });
-                    }
-                }
+                    departamento = d.departamento,
 
-                var distritosBajos = new List<object>();
-                using (SqlCommand cmd = new SqlCommand(@"
-                    SELECT TOP 3 Distrito, COUNT(*) AS total
-                    FROM Registros
-                    GROUP BY Distrito
-                    ORDER BY total ASC, Distrito ASC", conn))
-                using (SqlDataReader reader = cmd.ExecuteReader())
-                {
-                    while (reader.Read())
+                    distrito = d.distrito,
+
+                    total = d.total,
+
+                    meta = META_DISTRITO,
+
+                    porcentajeAvance = Math.Round(
+                        d.total * 100.0 / META_DISTRITO, 1),
+
+                    faltantes = Math.Max(
+                        0, META_DISTRITO - d.total),
+
+                    estado = d.total >= META_DISTRITO
+                        ? "verde"
+                        : d.total >= META_DISTRITO / 2.0
+                            ? "amarillo"
+                            : "rojo"
+
+                }).ToList();
+
+                // ==========================================
+                // AVANCE POR DEPARTAMENTO
+                // ==========================================
+
+                var porDepartamento = distritos
+                    .GroupBy(d => d.departamento)
+                    .Select(g =>
                     {
-                        distritosBajos.Add(new
+                        int cantidadDistritos = g.Count();
+
+                        int metaDepartamento =
+                            cantidadDistritos * META_DISTRITO;
+
+                        int registros = g.Sum(d => d.total);
+
+                        int registrosCumplidos = g.Sum(d =>
+                            Math.Min(d.total, META_DISTRITO));
+
+                        double porcentaje = Math.Round(
+                            registrosCumplidos * 100.0 /
+                            metaDepartamento, 1);
+
+                        return new
                         {
-                            distrito = reader["Distrito"]?.ToString() ?? "",
-                            total = Convert.ToInt32(reader["total"])
-                        });
-                    }
-                }
+                            departamento = g.Key,
+
+                            total = registros,
+
+                            totalDistritos = cantidadDistritos,
+
+                            meta = metaDepartamento,
+
+                            porcentajeAvance = porcentaje,
+
+                            faltantes =
+                                metaDepartamento - registrosCumplidos,
+
+                            distritosCumplidos = g.Count(d =>
+                                d.total >= META_DISTRITO),
+
+                            distritosSinRegistros = g.Count(d =>
+                                d.total == 0),
+
+                            estado = porcentaje >= 100
+                                ? "verde"
+                                : porcentaje >= 50
+                                    ? "amarillo"
+                                    : "rojo"
+                        };
+                    })
+                    .OrderByDescending(d => d.porcentajeAvance)
+                    .ThenByDescending(d => d.total)
+                    .ToList();
+
+                // ==========================================
+                // TOP 10 DISTRITOS CON MÁS REGISTROS
+                // ==========================================
+
+                var topDistritos = porDistrito
+                    .OrderByDescending(d => d.total)
+                    .ThenBy(d => d.distrito)
+                    .Take(10)
+                    .ToList();
+
+                // ==========================================
+                // TOP 3 DISTRITOS CON MENOS REGISTROS
+                // ==========================================
+
+                var distritosBajos = porDistrito
+                    .OrderBy(d => d.total)
+                    .ThenBy(d => d.distrito)
+                    .Take(3)
+                    .ToList();
+
+                // ==========================================
+                // META GENERAL
+                // ==========================================
+
+                int metaGeneral =
+                    distritos.Count * META_DISTRITO;
+
+                int registrosCumplidosGeneral = distritos.Sum(d =>
+                    Math.Min(d.total, META_DISTRITO));
+
+                double porcentajeGeneral = metaGeneral > 0
+                    ? Math.Round(
+                        registrosCumplidosGeneral * 100.0 /
+                        metaGeneral, 1)
+                    : 0;
+
+                int totalDistritosCumplidos = distritos.Count(d =>
+                    d.total >= META_DISTRITO);
+
+                int totalDistritosSinRegistros = distritos.Count(d =>
+                    d.total == 0);
+
+                int faltantesGeneral =
+                    metaGeneral - registrosCumplidosGeneral;
+
+                // ==========================================
+                // RESPUESTA JSON
+                // ==========================================
 
                 return Ok(new
                 {
                     totalRegistros,
+
                     totalDepartamentos,
+
                     totalDistritos,
+
+                    metaDistrito = META_DISTRITO,
+
+                    metaGeneral,
+
+                    porcentajeGeneral,
+
+                    faltantesGeneral,
+
+                    totalDistritosAsignados = distritos.Count,
+
+                    totalDepartamentosAsignados = porDepartamento.Count,
+
+                    totalDistritosCumplidos,
+
+                    totalDistritosSinRegistros,
+
                     porDepartamento,
+
                     porDistrito,
+
                     topDistritos,
+
                     distritosBajos
                 });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { mensaje = "Error al cargar dashboard", error = ex.Message });
+                return StatusCode(500, new
+                {
+                    mensaje = "Error al cargar dashboard",
+                    error = ex.Message
+                });
             }
         }
+
+        // ==========================================
+        // EXPORTAR REGISTROS A EXCEL
+        // ==========================================
 
         [HttpGet("exportar-excel")]
         public IActionResult ExportarExcel()
@@ -310,7 +543,9 @@ namespace ApiMovimientosSociales.Controllers
                 using SqlConnection conn = new SqlConnection(_connectionString);
                 conn.Open();
 
-                string query = @"SELECT Id, Nombres, Apellidos, DUI, Telefono, Cargo, Comunidad, Departamento, Distrito
+                string query = @"SELECT Id, Nombres, Apellidos,
+                                        DUI, Telefono, Cargo,
+                                        Comunidad, Departamento, Distrito
                                  FROM Registros
                                  ORDER BY Id DESC";
 
@@ -334,6 +569,7 @@ namespace ApiMovimientosSociales.Controllers
                 }
 
                 using var workbook = new XLWorkbook();
+
                 var ws = workbook.Worksheets.Add("Registros");
 
                 ws.Cell(1, 1).Value = "ID";
@@ -347,6 +583,7 @@ namespace ApiMovimientosSociales.Controllers
                 ws.Cell(1, 9).Value = "Distrito";
 
                 int fila = 2;
+
                 foreach (var item in lista)
                 {
                     ws.Cell(fila, 1).Value = item.id;
@@ -358,13 +595,16 @@ namespace ApiMovimientosSociales.Controllers
                     ws.Cell(fila, 7).Value = item.comunidad;
                     ws.Cell(fila, 8).Value = item.departamento;
                     ws.Cell(fila, 9).Value = item.distrito;
+
                     fila++;
                 }
 
                 ws.Columns().AdjustToContents();
 
                 using var stream = new MemoryStream();
+
                 workbook.SaveAs(stream);
+
                 stream.Position = 0;
 
                 return File(
@@ -375,7 +615,11 @@ namespace ApiMovimientosSociales.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { mensaje = "Error al exportar Excel", error = ex.Message });
+                return StatusCode(500, new
+                {
+                    mensaje = "Error al exportar Excel",
+                    error = ex.Message
+                });
             }
         }
     }
