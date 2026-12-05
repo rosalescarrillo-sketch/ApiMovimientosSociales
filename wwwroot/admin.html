@@ -2,8 +2,11 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de Administrador</title>
+
     <style>
+
         body {
             margin: 0;
             font-family: Arial, sans-serif;
@@ -101,6 +104,12 @@
             font-size: 15px;
         }
 
+            input:focus, select:focus {
+                outline: none;
+                border-color: #4facfe;
+                box-shadow: 0 0 5px rgba(79,172,254,0.4);
+            }
+
         button {
             padding: 12px 16px;
             border: none;
@@ -132,6 +141,10 @@
                     background: #555d66;
                 }
 
+        .tabla-responsive {
+            overflow-x: auto;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -148,6 +161,10 @@
         th {
             background: #4facfe;
             color: white;
+        }
+
+        tbody tr:hover {
+            background: #eef7ff;
         }
 
         .msg {
@@ -175,105 +192,370 @@
             font-weight: bold;
             color: #2d7dfc;
         }
+
+        /* =====================================
+           BUSCADOR DE USUARIOS
+        ===================================== */
+
+        .buscador-contenedor {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .buscador-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #4facfe;
+            background: #f8fbff;
+        }
+
+        .buscador-titulo {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .buscador-info {
+            color: #2d7dfc;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .texto-ayuda {
+            color: #666;
+            font-size: 14px;
+        }
+
+        @media(max-width: 700px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .buscador-contenedor {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .buscador-input {
+                width: 100%;
+            }
+
+            th, td {
+                font-size: 13px;
+                padding: 8px;
+            }
+        }
     </style>
 </head>
+
 <body>
 
     <div class="container">
 
+        <!-- BARRA SUPERIOR -->
+
         <div class="topbar">
-            <div class="info" id="infoAdmin">Panel de administración</div>
-            <div>
-                <button onclick="abrirDashboard()">Dashboard</button>
-                <button onclick="exportarExcel()">Exportar Excel</button>
-                <button class="secondary" onclick="verTodos()">Ver todos</button>
-                <button class="secondary" onclick="cargarUsuarios()">Actualizar</button>
-                <button class="danger" onclick="cerrarSesion()">Cerrar sesión</button>
+
+            <div class="info" id="infoAdmin">
+                Panel de administración
             </div>
+
+            <div>
+
+                <button onclick="abrirDashboard()">
+                    Dashboard
+                </button>
+
+                <button onclick="exportarExcel()">
+                    Exportar Excel
+                </button>
+
+                <button class="secondary" onclick="verTodos()">
+                    Ver todos
+                </button>
+
+                <button class="secondary" onclick="cargarUsuarios()">
+                    Actualizar
+                </button>
+
+                <button class="danger" onclick="cerrarSesion()">
+                    Cerrar sesión
+                </button>
+
+            </div>
+
         </div>
 
         <h1>Administración de Usuarios</h1>
 
+        <!-- BUSCADOR GENERAL -->
+
         <div class="card">
-            <div class="titulo-seccion">
-                <h2>Resumen por departamento</h2>
-                <span class="contador" id="totalUsuarios">Total usuarios: 0</span>
+
+            <h2 class="buscador-titulo">
+                Buscar usuarios
+            </h2>
+
+            <div class="buscador-contenedor">
+
+                <input type="search"
+                       id="buscarUsuario"
+                       class="buscador-input"
+                       placeholder="Buscar usuario, departamento, distrito, rol o ID..."
+                       autocomplete="off"
+                       aria-label="Buscar usuarios"
+                       oninput="buscarUsuarios()">
+
+                <button class="secondary"
+                        onclick="limpiarBusqueda()">
+
+                    Limpiar búsqueda
+
+                </button>
+
+                <button onclick="irTablaUsuarios()">
+
+                    Ver resultados
+
+                </button>
+
             </div>
 
-            <p>Haz clic en un departamento para ver únicamente los usuarios asignados.</p>
+            <div class="buscador-info" id="infoBusqueda">
 
-            <div class="dept-grid" id="contenedorDepartamentos"></div>
+                Mostrando todos los usuarios
+
+            </div>
+
+            <p class="texto-ayuda">
+
+                Escribe el nombre de usuario, departamento,
+                distrito, rol o número de ID.
+
+            </p>
+
         </div>
 
+        <!-- RESUMEN POR DEPARTAMENTO -->
+
         <div class="card">
+
+            <div class="titulo-seccion">
+
+                <h2>Resumen por departamento</h2>
+
+                <span class="contador" id="totalUsuarios">
+
+                    Total usuarios: 0
+
+                </span>
+
+            </div>
+
+            <p>
+
+                Haz clic en un departamento para ver
+                únicamente los usuarios asignados.
+
+            </p>
+
+            <div class="dept-grid"
+                 id="contenedorDepartamentos">
+
+            </div>
+
+        </div>
+
+        <!-- CREAR USUARIO -->
+
+        <div class="card">
+
             <h2>Crear usuario</h2>
 
             <div class="grid">
-                <input type="text" id="usuario" placeholder="Usuario">
-                <input type="text" id="password" placeholder="Contraseña / DUI">
+
+                <input type="text"
+                       id="usuario"
+                       placeholder="Usuario">
+
+                <input type="password"
+                       id="password"
+                       placeholder="Contraseña / DUI"
+                       autocomplete="new-password">
 
                 <select id="rol" onchange="ajustarCampos()">
-                    <option value="">Seleccione rol</option>
-                    <option value="admin">Administrador</option>
-                    <option value="departamental">Departamental</option>
-                    <option value="distrital">Distrital</option>
+
+                    <option value="">
+                        Seleccione rol
+                    </option>
+
+                    <option value="admin">
+                        Administrador
+                    </option>
+
+                    <option value="departamental">
+                        Departamental
+                    </option>
+
+                    <option value="distrital">
+                        Distrital
+                    </option>
+
                 </select>
 
                 <select id="departamento">
-                    <option value="">Seleccione departamento</option>
-                    <option value="Ahuachapán">Ahuachapán</option>
-                    <option value="Cabañas">Cabañas</option>
-                    <option value="Chalatenango">Chalatenango</option>
-                    <option value="Cuscatlán">Cuscatlán</option>
-                    <option value="La Libertad">La Libertad</option>
-                    <option value="La Paz">La Paz</option>
-                    <option value="La Unión">La Unión</option>
-                    <option value="Morazán">Morazán</option>
-                    <option value="San Miguel">San Miguel</option>
-                    <option value="San Salvador">San Salvador</option>
-                    <option value="San Vicente">San Vicente</option>
-                    <option value="Santa Ana">Santa Ana</option>
-                    <option value="Sonsonate">Sonsonate</option>
-                    <option value="Usulutan">Usulutan</option>
+
+                    <option value="">
+                        Seleccione departamento
+                    </option>
+
+                    <option value="Ahuachapán">
+                        Ahuachapán
+                    </option>
+
+                    <option value="Cabañas">
+                        Cabañas
+                    </option>
+
+                    <option value="Chalatenango">
+                        Chalatenango
+                    </option>
+
+                    <option value="Cuscatlán">
+                        Cuscatlán
+                    </option>
+
+                    <option value="La Libertad">
+                        La Libertad
+                    </option>
+
+                    <option value="La Paz">
+                        La Paz
+                    </option>
+
+                    <option value="La Unión">
+                        La Unión
+                    </option>
+
+                    <option value="Morazán">
+                        Morazán
+                    </option>
+
+                    <option value="San Miguel">
+                        San Miguel
+                    </option>
+
+                    <option value="San Salvador">
+                        San Salvador
+                    </option>
+
+                    <option value="San Vicente">
+                        San Vicente
+                    </option>
+
+                    <option value="Santa Ana">
+                        Santa Ana
+                    </option>
+
+                    <option value="Sonsonate">
+                        Sonsonate
+                    </option>
+
+                    <option value="Usulutan">
+                        Usulutan
+                    </option>
+
                 </select>
 
-                <input type="text" id="distrito" placeholder="Distrito">
+                <input type="text"
+                       id="distrito"
+                       placeholder="Distrito">
+
             </div>
 
             <div style="margin-top:15px;">
-                <button onclick="crearUsuario()">Guardar usuario</button>
+
+                <button onclick="crearUsuario()">
+
+                    Guardar usuario
+
+                </button>
+
             </div>
 
             <div id="mensaje" class="msg"></div>
+
         </div>
 
-        <div class="card">
+        <!-- TABLA DE USUARIOS -->
+
+        <div class="card" id="seccionUsuarios">
+
             <div class="titulo-seccion">
-                <h2 id="tituloTabla">Usuarios registrados</h2>
-                <span class="contador" id="contadorTabla">Mostrando: 0</span>
+
+                <h2 id="tituloTabla">
+
+                    Usuarios registrados
+
+                </h2>
+
+                <span class="contador" id="contadorTabla">
+
+                    Mostrando: 0
+
+                </span>
+
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Usuario</th>
-                        <th>Rol</th>
-                        <th>Departamento</th>
-                        <th>Distrito</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="tablaUsuarios"></tbody>
-            </table>
+            <div class="tabla-responsive">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Usuario</th>
+
+                            <th>Rol</th>
+
+                            <th>Departamento</th>
+
+                            <th>Distrito</th>
+
+                            <th>Acciones</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="tablaUsuarios"></tbody>
+
+                </table>
+
+            </div>
+
         </div>
 
     </div>
 
     <script>
+
         const API_URL = "/api";
 
         const departamentos = [
+
             "Ahuachapán",
             "Cabañas",
             "Chalatenango",
@@ -288,323 +570,1006 @@
             "Santa Ana",
             "Sonsonate",
             "Usulutan"
+
         ];
 
         let usuariosGlobal = [];
+
         let departamentoSeleccionado = "";
 
+        // =====================================
+        // INICIO
+        // =====================================
+
         document.addEventListener("DOMContentLoaded", () => {
-            validarAdmin();
+
+            if (!validarAdmin()) {
+
+                return;
+
+            }
+
             cargarUsuarios();
+
             ajustarCampos();
+
         });
 
+        // =====================================
+        // VALIDAR ADMINISTRADOR
+        // =====================================
+
         function validarAdmin() {
-            const sesion = JSON.parse(localStorage.getItem("usuario"));
+
+            let sesion = null;
+
+            try {
+
+                sesion = JSON.parse(
+                    localStorage.getItem("usuario")
+                );
+
+            } catch (error) {
+
+                console.error(error);
+
+            }
 
             if (!sesion) {
+
                 alert("Debes iniciar sesión");
+
                 window.location.href = "index.html";
-                return;
+
+                return false;
+
             }
 
             if ((sesion.rol || "").toLowerCase() !== "admin") {
+
                 alert("Acceso denegado");
+
                 window.location.href = "index.html";
-                return;
+
+                return false;
+
             }
 
-            document.getElementById("infoAdmin").textContent = "Administrador: " + sesion.usuario;
+            document.getElementById("infoAdmin").textContent =
+
+                "Administrador: " + sesion.usuario;
+
+            return true;
+
         }
+
+        // =====================================
+        // AJUSTAR CAMPOS SEGÚN ROL
+        // =====================================
 
         function ajustarCampos() {
-            const rol = document.getElementById("rol").value;
-            const departamento = document.getElementById("departamento");
-            const distrito = document.getElementById("distrito");
+
+            const rol =
+                document.getElementById("rol").value;
+
+            const departamento =
+                document.getElementById("departamento");
+
+            const distrito =
+                document.getElementById("distrito");
 
             if (rol === "admin") {
+
                 departamento.value = "";
+
                 distrito.value = "";
+
                 departamento.disabled = true;
+
                 distrito.disabled = true;
+
             } else if (rol === "departamental") {
+
                 distrito.value = "";
+
                 departamento.disabled = false;
+
                 distrito.disabled = true;
+
             } else if (rol === "distrital") {
+
                 departamento.disabled = false;
+
                 distrito.disabled = false;
+
             } else {
+
                 departamento.disabled = false;
+
                 distrito.disabled = false;
+
             }
+
         }
 
+        // =====================================
+        // CARGAR USUARIOS
+        // =====================================
+
         async function cargarUsuarios() {
-            const tabla = document.getElementById("tablaUsuarios");
-            tabla.innerHTML = "<tr><td colspan='6'>Cargando...</td></tr>";
+
+            const tabla =
+                document.getElementById("tablaUsuarios");
+
+            tabla.innerHTML =
+                "<tr><td colspan='6'>Cargando...</td></tr>";
 
             try {
-                const response = await fetch(`${API_URL}/Usuarios/listar`);
+
+                const response = await fetch(
+
+                    `${API_URL}/Usuarios/listar`,
+
+                    {
+                        cache: "no-store"
+                    }
+
+                );
 
                 if (!response.ok) {
-                    tabla.innerHTML = "<tr><td colspan='6'>Error al cargar usuarios</td></tr>";
-                    return;
+
+                    throw new Error(
+                        "Error HTTP " + response.status
+                    );
+
                 }
 
-                usuariosGlobal = await response.json();
+                const data = await response.json();
+
+                if (!Array.isArray(data)) {
+
+                    throw new Error(
+                        "La API no devolvió una lista de usuarios"
+                    );
+
+                }
+
+                usuariosGlobal = data;
 
                 renderDepartamentos();
+
                 aplicarFiltroActual();
 
             } catch (error) {
+
                 console.error(error);
-                tabla.innerHTML = "<tr><td colspan='6'>Error al conectar con la API</td></tr>";
+
+                usuariosGlobal = [];
+
+                renderDepartamentos();
+
+                document.getElementById("contadorTabla")
+                    .textContent = "Mostrando: 0";
+
+                document.getElementById("infoBusqueda")
+                    .textContent = "Error al cargar usuarios";
+
+                tabla.innerHTML =
+
+                    "<tr><td colspan='6'>" +
+                    "Error al conectar con la API" +
+                    "</td></tr>";
+
             }
+
         }
 
+        // =====================================
+        // MOSTRAR DEPARTAMENTOS
+        // =====================================
+
         function renderDepartamentos() {
-            const contenedor = document.getElementById("contenedorDepartamentos");
+
+            const contenedor =
+
+                document.getElementById(
+                    "contenedorDepartamentos"
+                );
+
             contenedor.innerHTML = "";
 
-            document.getElementById("totalUsuarios").textContent =
+            document.getElementById("totalUsuarios")
+                .textContent =
+
                 "Total usuarios: " + usuariosGlobal.length;
 
             departamentos.forEach(dep => {
+
                 const cantidad = usuariosGlobal.filter(u =>
-                    normalizar(u.departamento) === normalizar(dep)
+
+                    normalizar(u.departamento) ===
+                    normalizar(dep)
+
                 ).length;
 
                 const div = document.createElement("div");
+
                 div.className = "dept-card";
 
-                if (normalizar(departamentoSeleccionado) === normalizar(dep)) {
+                div.tabIndex = 0;
+
+                if (
+
+                    normalizar(departamentoSeleccionado) ===
+                    normalizar(dep)
+
+                ) {
+
                     div.classList.add("active");
+
                 }
 
-                div.onclick = () => filtrarDepartamento(dep);
+                div.onclick = () =>
 
-                div.innerHTML = `
-                    <h3>${dep}</h3>
-                    <p>${cantidad} usuario(s)</p>
-                `;
+                    filtrarDepartamento(dep);
+
+                div.addEventListener("keydown", evento => {
+
+                    if (
+
+                        evento.key === "Enter" ||
+                        evento.key === " "
+
+                    ) {
+
+                        evento.preventDefault();
+
+                        filtrarDepartamento(dep);
+
+                    }
+
+                });
+
+                const titulo = document.createElement("h3");
+
+                titulo.textContent = dep;
+
+                const texto = document.createElement("p");
+
+                texto.textContent = cantidad + " usuario(s)";
+
+                div.appendChild(titulo);
+
+                div.appendChild(texto);
 
                 contenedor.appendChild(div);
+
             });
+
         }
+
+        // =====================================
+        // FILTRAR POR DEPARTAMENTO
+        // =====================================
 
         function filtrarDepartamento(dep) {
+
             departamentoSeleccionado = dep;
+
+            document.getElementById("buscarUsuario")
+                .value = "";
+
             renderDepartamentos();
+
             aplicarFiltroActual();
+
+            irTablaUsuarios();
+
         }
+
+        // =====================================
+        // MOSTRAR TODOS LOS USUARIOS
+        // =====================================
 
         function verTodos() {
+
             departamentoSeleccionado = "";
+
+            document.getElementById("buscarUsuario")
+                .value = "";
+
             renderDepartamentos();
+
             aplicarFiltroActual();
+
         }
 
+        // =====================================
+        // BUSCADOR GENERAL DE USUARIOS
+        // =====================================
+
+        function buscarUsuarios() {
+
+            departamentoSeleccionado = "";
+
+            renderDepartamentos();
+
+            aplicarFiltroActual();
+
+        }
+
+        // =====================================
+        // LIMPIAR BÚSQUEDA
+        // =====================================
+
+        function limpiarBusqueda() {
+
+            departamentoSeleccionado = "";
+
+            document.getElementById("buscarUsuario")
+                .value = "";
+
+            renderDepartamentos();
+
+            aplicarFiltroActual();
+
+            document.getElementById("buscarUsuario")
+                .focus();
+
+        }
+
+        // =====================================
+        // IR A LA TABLA DE RESULTADOS
+        // =====================================
+
+        function irTablaUsuarios() {
+
+            document.getElementById("seccionUsuarios")
+                .scrollIntoView({
+
+                    behavior: "smooth",
+
+                    block: "start"
+
+                });
+
+        }
+
+        // =====================================
+        // APLICAR FILTROS
+        // =====================================
+
         function aplicarFiltroActual() {
-            let lista = usuariosGlobal;
+
+            let lista = [...usuariosGlobal];
+
+            const textoOriginal =
+
+                document.getElementById("buscarUsuario")
+                    .value.trim();
+
+            const busqueda = normalizar(textoOriginal);
+
+            const titulo =
+
+                document.getElementById("tituloTabla");
+
+            const infoBusqueda =
+
+                document.getElementById("infoBusqueda");
+
+            // FILTRO POR DEPARTAMENTO
 
             if (departamentoSeleccionado) {
-                lista = usuariosGlobal.filter(u =>
-                    normalizar(u.departamento) === normalizar(departamentoSeleccionado)
+
+                lista = lista.filter(u =>
+
+                    normalizar(u.departamento) ===
+
+                    normalizar(departamentoSeleccionado)
+
                 );
 
-                document.getElementById("tituloTabla").textContent =
+                titulo.textContent =
+
                     "Usuarios de " + departamentoSeleccionado;
+
             } else {
-                document.getElementById("tituloTabla").textContent =
+
+                titulo.textContent =
+
                     "Usuarios registrados";
+
+            }
+
+            // FILTRO POR BUSCADOR
+
+            if (busqueda) {
+
+                const palabras = busqueda.split(/\s+/);
+
+                lista = lista.filter(u => {
+
+                    const contenido = normalizar([
+
+                        u.id,
+
+                        u.usuario,
+
+                        u.rol,
+
+                        normalizar(u.rol) === "admin"
+                            ? "Administrador"
+                            : "",
+
+                        u.departamento,
+
+                        u.distrito
+
+                    ].join(" "));
+
+                    return palabras.every(palabra =>
+
+                        contenido.includes(palabra)
+
+                    );
+
+                });
+
+                titulo.textContent =
+
+                    "Resultados de búsqueda";
+
+                infoBusqueda.textContent =
+
+                    "Se encontraron " +
+
+                    lista.length +
+
+                    " usuario(s) de " +
+
+                    usuariosGlobal.length +
+
+                    " registrados.";
+
+            } else if (departamentoSeleccionado) {
+
+                infoBusqueda.textContent =
+
+                    departamentoSeleccionado +
+
+                    ": " +
+
+                    lista.length +
+
+                    " usuario(s).";
+
+            } else {
+
+                infoBusqueda.textContent =
+
+                    "Mostrando todos los usuarios: " +
+
+                    usuariosGlobal.length;
+
             }
 
             renderTablaUsuarios(lista);
+
         }
 
-        function renderTablaUsuarios(usuarios) {
-            const tabla = document.getElementById("tablaUsuarios");
-            document.getElementById("contadorTabla").textContent =
-                "Mostrando: " + usuarios.length;
+        // =====================================
+        // MOSTRAR TABLA DE USUARIOS
+        // =====================================
 
-            if (!usuarios.length) {
-                tabla.innerHTML = "<tr><td colspan='6'>No hay usuarios para mostrar</td></tr>";
-                return;
-            }
+        function renderTablaUsuarios(usuarios) {
+
+            const tabla =
+
+                document.getElementById("tablaUsuarios");
+
+            document.getElementById("contadorTabla")
+                .textContent =
+
+                "Mostrando: " +
+
+                usuarios.length +
+
+                " de " +
+
+                usuariosGlobal.length;
 
             tabla.innerHTML = "";
 
+            if (!usuarios.length) {
+
+                tabla.innerHTML =
+
+                    "<tr><td colspan='6'>" +
+
+                    "No se encontraron usuarios" +
+
+                    "</td></tr>";
+
+                return;
+
+            }
+
             usuarios.forEach(u => {
-                tabla.innerHTML += `
-                    <tr>
-                        <td>${u.id}</td>
-                        <td>${u.usuario}</td>
-                        <td>${u.rol}</td>
-                        <td>${u.departamento || ""}</td>
-                        <td>${u.distrito || ""}</td>
-                        <td>
-                            <button onclick="cambiarPassword(${u.id}, '${escapeHtml(u.usuario)}')">Cambiar contraseña</button>
-                            ${(u.rol || "").toLowerCase() !== "admin"
-                        ? `<button class="danger" onclick="eliminarUsuario(${u.id}, '${escapeHtml(u.usuario)}')">Eliminar</button>`
-                        : `Protegido`}
-                        </td>
-                    </tr>
-                `;
+
+                const fila = tabla.insertRow();
+
+                fila.insertCell().textContent = u.id;
+
+                fila.insertCell().textContent = u.usuario;
+
+                fila.insertCell().textContent = u.rol;
+
+                fila.insertCell().textContent =
+
+                    u.departamento || "";
+
+                fila.insertCell().textContent =
+
+                    u.distrito || "";
+
+                const acciones = fila.insertCell();
+
+                // BOTÓN CAMBIAR CONTRASEÑA
+
+                const btnPassword =
+
+                    document.createElement("button");
+
+                btnPassword.textContent =
+
+                    "Cambiar contraseña";
+
+                btnPassword.onclick = () =>
+
+                    cambiarPassword(u.id, u.usuario);
+
+                acciones.appendChild(btnPassword);
+
+                // BOTÓN ELIMINAR
+
+                if (normalizar(u.rol) !== "admin") {
+
+                    const btnEliminar =
+
+                        document.createElement("button");
+
+                    btnEliminar.className = "danger";
+
+                    btnEliminar.textContent = "Eliminar";
+
+                    btnEliminar.onclick = () =>
+
+                        eliminarUsuario(u.id, u.usuario);
+
+                    acciones.appendChild(btnEliminar);
+
+                } else {
+
+                    const protegido =
+
+                        document.createElement("span");
+
+                    protegido.textContent = " Protegido";
+
+                    protegido.style.color = "#666";
+
+                    acciones.appendChild(protegido);
+
+                }
+
             });
+
         }
 
+        // =====================================
+        // CREAR USUARIO
+        // =====================================
+
         async function crearUsuario() {
-            const usuario = document.getElementById("usuario").value.trim();
-            const password = document.getElementById("password").value.trim();
-            const rol = document.getElementById("rol").value;
-            const departamento = document.getElementById("departamento").value.trim();
-            const distrito = document.getElementById("distrito").value.trim();
-            const mensaje = document.getElementById("mensaje");
+
+            const usuario =
+
+                document.getElementById("usuario")
+                    .value.trim();
+
+            const password =
+
+                document.getElementById("password")
+                    .value.trim();
+
+            const rol =
+
+                document.getElementById("rol").value;
+
+            const departamento =
+
+                document.getElementById("departamento")
+                    .value.trim();
+
+            const distrito =
+
+                document.getElementById("distrito")
+                    .value.trim();
+
+            const mensaje =
+
+                document.getElementById("mensaje");
 
             mensaje.textContent = "";
+
             mensaje.className = "msg";
 
             if (!usuario || !password || !rol) {
-                mensaje.textContent = "Completa usuario, contraseña y rol.";
+
+                mensaje.textContent =
+
+                    "Completa usuario, contraseña y rol.";
+
                 mensaje.classList.add("error");
+
                 return;
+
             }
 
             if (rol === "departamental" && !departamento) {
-                mensaje.textContent = "Debes seleccionar el departamento.";
+
+                mensaje.textContent =
+
+                    "Debes seleccionar el departamento.";
+
                 mensaje.classList.add("error");
+
                 return;
+
             }
 
-            if (rol === "distrital" && (!departamento || !distrito)) {
-                mensaje.textContent = "Debes seleccionar departamento y escribir distrito.";
+            if (
+
+                rol === "distrital" &&
+
+                (!departamento || !distrito)
+
+            ) {
+
+                mensaje.textContent =
+
+                    "Debes seleccionar departamento y escribir distrito.";
+
                 mensaje.classList.add("error");
+
                 return;
+
             }
 
             try {
-                const response = await fetch(`${API_URL}/Usuarios/crear`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ usuario, password, rol, departamento, distrito })
-                });
+
+                const response = await fetch(
+
+                    `${API_URL}/Usuarios/crear`,
+
+                    {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type": "application/json"
+
+                        },
+
+                        body: JSON.stringify({
+
+                            usuario,
+
+                            password,
+
+                            rol,
+
+                            departamento,
+
+                            distrito
+
+                        })
+
+                    }
+
+                );
 
                 const data = await response.json();
 
                 if (response.ok) {
-                    mensaje.textContent = data.mensaje || "Usuario creado correctamente.";
+
+                    mensaje.textContent =
+
+                        data.mensaje ||
+
+                        "Usuario creado correctamente.";
+
                     mensaje.classList.add("ok");
+
                     limpiarFormulario();
+
                     await cargarUsuarios();
+
                 } else {
-                    mensaje.textContent = data.mensaje || "No se pudo crear el usuario.";
+
+                    mensaje.textContent =
+
+                        data.mensaje ||
+
+                        "No se pudo crear el usuario.";
+
                     mensaje.classList.add("error");
+
                 }
+
             } catch (error) {
+
                 console.error(error);
-                mensaje.textContent = "Error al conectar con la API.";
+
+                mensaje.textContent =
+
+                    "Error al conectar con la API.";
+
                 mensaje.classList.add("error");
+
             }
+
         }
+
+        // =====================================
+        // ELIMINAR USUARIO
+        // =====================================
 
         async function eliminarUsuario(id, usuario) {
-            if (!confirm(`¿Seguro que deseas eliminar al usuario ${usuario}?`)) {
+
+            const usuarioActual = usuariosGlobal.find(
+
+                u => String(u.id) === String(id)
+
+            );
+
+            if (
+
+                normalizar(usuario) === "admin" ||
+
+                normalizar(usuarioActual?.rol) === "admin"
+
+            ) {
+
+                alert("No puedes eliminar el usuario administrador");
+
                 return;
+
             }
 
-            if ((usuario || "").toLowerCase() === "admin") {
-                alert("No puedes eliminar el usuario administrador");
+            if (!confirm(
+
+                `¿Seguro que deseas eliminar al usuario ${usuario}?`
+
+            )) {
+
                 return;
+
             }
 
             try {
-                const response = await fetch(`${API_URL}/Usuarios/eliminar/${id}`, {
-                    method: "DELETE"
-                });
+
+                const response = await fetch(
+
+                    `${API_URL}/Usuarios/eliminar/${id}`,
+
+                    {
+
+                        method: "DELETE"
+
+                    }
+
+                );
 
                 const data = await response.json();
 
                 if (response.ok) {
-                    alert(data.mensaje || "Usuario eliminado");
+
+                    alert(
+
+                        data.mensaje ||
+
+                        "Usuario eliminado"
+
+                    );
+
                     await cargarUsuarios();
+
                 } else {
-                    alert(data.mensaje || "No se pudo eliminar");
+
+                    alert(
+
+                        data.mensaje ||
+
+                        "No se pudo eliminar"
+
+                    );
+
                 }
+
             } catch (error) {
+
                 console.error(error);
+
                 alert("Error al conectar con la API");
+
             }
+
         }
+
+        // =====================================
+        // CAMBIAR CONTRASEÑA
+        // =====================================
 
         async function cambiarPassword(id, usuario) {
-            const nueva = prompt("Nueva contraseña para " + usuario + ":");
+
+            const nueva = prompt(
+
+                "Nueva contraseña para " + usuario + ":"
+
+            );
 
             if (!nueva || nueva.trim() === "") {
+
                 return;
+
             }
 
             try {
-                const response = await fetch(`${API_URL}/Usuarios/cambiar-password/${id}`, {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        password: nueva.trim()
-                    })
-                });
+
+                const response = await fetch(
+
+                    `${API_URL}/Usuarios/cambiar-password/${id}`,
+
+                    {
+
+                        method: "PUT",
+
+                        headers: {
+
+                            "Content-Type": "application/json"
+
+                        },
+
+                        body: JSON.stringify({
+
+                            password: nueva.trim()
+
+                        })
+
+                    }
+
+                );
 
                 const data = await response.json();
 
                 if (response.ok) {
-                    alert(data.mensaje || "Contraseña actualizada");
+
+                    alert(
+
+                        data.mensaje ||
+
+                        "Contraseña actualizada"
+
+                    );
+
                 } else {
-                    alert(data.mensaje || "No se pudo cambiar la contraseña");
+
+                    alert(
+
+                        data.mensaje ||
+
+                        "No se pudo cambiar la contraseña"
+
+                    );
+
                 }
+
             } catch (error) {
+
                 console.error(error);
+
                 alert("Error al conectar con la API");
+
             }
+
         }
+
+        // =====================================
+        // LIMPIAR FORMULARIO
+        // =====================================
 
         function limpiarFormulario() {
-            document.getElementById("usuario").value = "";
-            document.getElementById("password").value = "";
-            document.getElementById("rol").value = "";
-            document.getElementById("departamento").value = "";
-            document.getElementById("distrito").value = "";
+
+            document.getElementById("usuario")
+                .value = "";
+
+            document.getElementById("password")
+                .value = "";
+
+            document.getElementById("rol")
+                .value = "";
+
+            document.getElementById("departamento")
+                .value = "";
+
+            document.getElementById("distrito")
+                .value = "";
+
             ajustarCampos();
+
         }
+
+        // =====================================
+        // CERRAR SESIÓN
+        // =====================================
 
         function cerrarSesion() {
+
             localStorage.removeItem("usuario");
+
             window.location.href = "index.html";
+
         }
+
+        // =====================================
+        // EXPORTAR EXCEL
+        // =====================================
 
         function exportarExcel() {
-            window.open("/api/Registros/exportar-excel", "_blank");
+
+            window.open(
+
+                "/api/Registros/exportar-excel",
+
+                "_blank"
+
+            );
+
         }
+
+        // =====================================
+        // ABRIR DASHBOARD
+        // =====================================
 
         function abrirDashboard() {
+
             window.location.href = "dashboard.html";
+
         }
+
+        // =====================================
+        // NORMALIZAR TEXTO
+        // =====================================
 
         function normalizar(texto) {
-            return (texto || "")
+
+            return (texto ?? "")
+
                 .toString()
+
                 .trim()
+
                 .toLowerCase()
+
                 .normalize("NFD")
+
                 .replace(/[\u0300-\u036f]/g, "");
+
         }
 
-        function escapeHtml(texto) {
-            return (texto || "")
-                .toString()
-                .replace(/'/g, "\\'")
-                .replace(/"/g, "&quot;");
-        }
     </script>
 
 </body>
