@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Red de Apoyo de Movimientos Sociales</title>
+
     <style>
         body {
             margin: 0;
@@ -119,7 +121,7 @@
                 font-weight: bold;
             }
 
-        input {
+        input, select {
             width: 100%;
             padding: 12px;
             border: 1px solid #ccc;
@@ -159,6 +161,11 @@
                     background: #555d66;
                 }
 
+        .tabla-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -175,6 +182,10 @@
         th {
             background: #4facfe;
             color: white;
+        }
+
+        tbody tr:hover {
+            background: #f0f8ff;
         }
 
         .msg {
@@ -210,165 +221,461 @@
         .oculto {
             display: none;
         }
+
+        /* =====================================
+           BUSCADOR
+        ===================================== */
+
+        .buscador-contenedor {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .buscador {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 2px solid #4facfe;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            background: #f8fbff;
+        }
+
+            .buscador:focus {
+                border-color: #2d7dfc;
+                box-shadow: 0 0 8px rgba(79,172,254,0.3);
+            }
+
+        .buscador-ayuda {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            .buscador-contenedor {
+                flex-wrap: wrap;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .info {
+                font-size: 14px;
+            }
+        }
     </style>
 </head>
+
 <body>
 
     <div class="container">
+
         <div class="topbar">
-            <div class="info" id="infoUsuario">Cargando...</div>
-            <div>
-                <button class="secondary" onclick="mostrarFormulario()">+ Nuevo registro</button>
-                <button class="secondary" onclick="verTodosDistritos()" id="btnVerTodos">Ver todos</button>
-                <button class="secondary" onclick="cargarRegistros()">Actualizar</button>
-                <button class="danger" onclick="cerrarSesion()">Cerrar sesión</button>
+
+            <div class="info" id="infoUsuario">
+                Cargando...
             </div>
+
+            <div>
+
+                <button class="secondary"
+                        onclick="mostrarFormulario()">
+                    + Nuevo registro
+                </button>
+
+                <button class="secondary"
+                        onclick="verTodosDistritos()"
+                        id="btnVerTodos">
+                    Ver todos
+                </button>
+
+                <button class="secondary"
+                        onclick="cargarRegistros()">
+                    Actualizar
+                </button>
+
+                <button class="danger"
+                        onclick="cerrarSesion()">
+                    Cerrar sesión
+                </button>
+
+            </div>
+
         </div>
 
         <h1>Red de Apoyo Movimientos Sociales</h1>
 
+        <!-- =====================================
+             DASHBOARD
+        ====================================== -->
+
         <div class="card" id="dashboardDepartamental">
+
             <div class="titulo-seccion">
-                <h2 id="tituloDashboard">Dashboard departamental</h2>
-                <span class="contador" id="contadorDepartamento">Departamento</span>
+
+                <h2 id="tituloDashboard">
+                    Dashboard departamental
+                </h2>
+
+                <span class="contador"
+                      id="contadorDepartamento">
+                    Departamento
+                </span>
+
             </div>
 
             <div class="kpi-grid">
+
                 <div class="kpi">
+
                     <h3 id="totalRegistros">0</h3>
+
                     <p>Total registros</p>
+
                 </div>
+
                 <div class="kpi">
+
                     <h3 id="totalDistritos">0</h3>
+
                     <p>Distritos activos</p>
+
                 </div>
+
                 <div class="kpi">
+
                     <h3 id="totalComunidades">0</h3>
+
                     <p>Comunidades</p>
+
                 </div>
-                <div class="kpi">
-                    <h3 id="totalLideres">0</h3>
-                    <p>Personas registradas</p>
-                </div>
+
             </div>
+
         </div>
+
+        <!-- =====================================
+             DISTRITOS
+        ====================================== -->
 
         <div class="card" id="cardDistritos">
+
             <div class="titulo-seccion">
+
                 <h2>Distritos del departamento</h2>
-                <span class="contador" id="contadorDistritos">0 distritos</span>
+
+                <span class="contador"
+                      id="contadorDistritos">
+                    0 distritos
+                </span>
+
             </div>
 
-            <p>Haz clic en un distrito para ver únicamente sus registros.</p>
+            <p>
+                Haz clic en un distrito para ver
+                únicamente sus registros.
+            </p>
 
-            <div class="district-grid" id="contenedorDistritos"></div>
+            <div class="district-grid"
+                 id="contenedorDistritos">
+            </div>
+
         </div>
 
+        <!-- =====================================
+             FORMULARIO
+        ====================================== -->
+
         <div class="card" id="formularioCard">
-            <h2 id="tituloFormulario">Agregar persona</h2>
+
+            <h2 id="tituloFormulario">
+                Agregar persona
+            </h2>
 
             <div class="grid">
+
                 <input type="hidden" id="registroId">
 
-                <input type="text" id="nombres" placeholder="Nombres">
-                <input type="text" id="apellidos" placeholder="Apellidos">
-                <input type="text" id="dui" placeholder="DUI">
-                <input type="text" id="telefono" placeholder="Teléfono">
-                <input type="text" id="cargo" placeholder="Cargo">
-                <input type="text" id="comunidad" placeholder="Comunidad">
-                <input type="text" id="departamento" placeholder="Departamento">
+                <input type="text"
+                       id="nombres"
+                       placeholder="Nombres">
+
+                <input type="text"
+                       id="apellidos"
+                       placeholder="Apellidos">
+
+                <input type="text"
+                       id="dui"
+                       placeholder="DUI">
+
+                <input type="text"
+                       id="telefono"
+                       placeholder="Teléfono">
+
+                <input type="text"
+                       id="cargo"
+                       placeholder="Cargo">
+
+                <input type="text"
+                       id="comunidad"
+                       placeholder="Comunidad">
+
+                <input type="text"
+                       id="departamento"
+                       placeholder="Departamento">
+
                 <select id="distrito">
-                    <option value="">Seleccione distrito</option>
+
+                    <option value="">
+                        Seleccione distrito
+                    </option>
+
                 </select>
+
             </div>
 
-            <div style="margin-top:15px; display:flex; gap:10px; flex-wrap:wrap;">
-                <button onclick="guardarRegistro()">Guardar</button>
-                <button class="secondary" onclick="limpiarFormulario()">Limpiar</button>
+            <div style="margin-top:15px;
+                        display:flex;
+                        gap:10px;
+                        flex-wrap:wrap;">
+
+                <button onclick="guardarRegistro()">
+                    Guardar
+                </button>
+
+                <button class="secondary"
+                        onclick="limpiarFormulario()">
+                    Limpiar
+                </button>
+
             </div>
 
             <div id="mensaje" class="msg"></div>
+
         </div>
+
+        <!-- =====================================
+             LISTADO Y BUSCADOR
+        ====================================== -->
 
         <div class="card">
+
             <div class="titulo-seccion">
-                <h2 id="tituloListado">Listado</h2>
-                <span class="contador" id="contadorListado">Mostrando: 0</span>
+
+                <h2 id="tituloListado">
+                    Listado
+                </h2>
+
+                <span class="contador"
+                      id="contadorListado">
+                    Mostrando: 0
+                </span>
+
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombres</th>
-                        <th>Apellidos</th>
-                        <th>DUI</th>
-                        <th>Teléfono</th>
-                        <th>Cargo</th>
-                        <th>Comunidad</th>
-                        <th>Departamento</th>
-                        <th>Distrito</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="tablaRegistros"></tbody>
-            </table>
+            <div class="buscador-contenedor">
+
+                <input type="search"
+                       id="buscadorRegistros"
+                       class="buscador"
+                       placeholder="Buscar registros..."
+                       autocomplete="off"
+                       oninput="aplicarFiltroDistrito()">
+
+                <button class="secondary"
+                        onclick="limpiarBuscador()">
+                    Limpiar búsqueda
+                </button>
+
+            </div>
+
+            <div class="buscador-ayuda">
+                Busca dentro del listado actual.
+            </div>
+
+            <div class="tabla-responsive">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombres</th>
+                            <th>Apellidos</th>
+                            <th>DUI</th>
+                            <th>Teléfono</th>
+                            <th>Cargo</th>
+                            <th>Comunidad</th>
+                            <th>Departamento</th>
+                            <th>Distrito</th>
+                            <th>Acciones</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="tablaRegistros"></tbody>
+
+                </table>
+
+            </div>
+
         </div>
+
     </div>
 
     <script>
+
         const API_URL = "/api";
+
         let sesion = null;
         let registrosGlobal = [];
         let distritoSeleccionado = "";
         let distritosDisponibles = [];
 
-        document.addEventListener("DOMContentLoaded", async () => {
-            validarSesion();
-            prepararVistaPorRol();
-            await cargarDistritosDisponibles();
-            fijarUbicacion();
-            cargarRegistros();
-        });
+        // ==========================================
+        // INICIO
+        // ==========================================
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            async () => {
+
+                if (!validarSesion()) {
+                    return;
+                }
+
+                prepararVistaPorRol();
+
+                await cargarDistritosDisponibles();
+
+                fijarUbicacion();
+
+                cargarRegistros();
+
+            }
+        );
+
+        // ==========================================
+        // VALIDAR SESION
+        // ==========================================
 
         function validarSesion() {
-            sesion = JSON.parse(localStorage.getItem("usuario"));
+
+            try {
+
+                sesion = JSON.parse(
+                    localStorage.getItem("usuario")
+                );
+
+            } catch {
+
+                sesion = null;
+
+            }
 
             if (!sesion) {
+
                 alert("Debes iniciar sesión");
+
                 window.location.href = "index.html";
-                return;
+
+                return false;
+
             }
 
-            document.getElementById("infoUsuario").textContent =
-                `Usuario: ${sesion.usuario} | Rol: ${sesion.rol} | Departamento: ${sesion.departamento || "-"} | Distrito: ${sesion.distrito || "-"}`;
+            document.getElementById(
+                "infoUsuario"
+            ).textContent =
+                `Usuario: ${sesion.usuario} | ` +
+                `Rol: ${sesion.rol} | ` +
+                `Departamento: ${sesion.departamento || "-"} | ` +
+                `Distrito: ${sesion.distrito || "-"}`;
+
+            return true;
+
         }
+
+        // ==========================================
+        // VISTA SEGUN ROL
+        // ==========================================
 
         function prepararVistaPorRol() {
-            const rol = (sesion.rol || "").toLowerCase();
+
+            const rol = normalizar(sesion.rol);
 
             if (rol === "departamental") {
-                document.getElementById("dashboardDepartamental").classList.remove("oculto");
-                document.getElementById("cardDistritos").classList.remove("oculto");
-                document.getElementById("btnVerTodos").classList.remove("oculto");
-                document.getElementById("formularioCard").classList.add("oculto");
+
+                document.getElementById(
+                    "dashboardDepartamental"
+                ).classList.remove("oculto");
+
+                document.getElementById(
+                    "cardDistritos"
+                ).classList.remove("oculto");
+
+                document.getElementById(
+                    "btnVerTodos"
+                ).classList.remove("oculto");
+
+                document.getElementById(
+                    "formularioCard"
+                ).classList.add("oculto");
+
             } else {
-                document.getElementById("dashboardDepartamental").classList.add("oculto");
-                document.getElementById("cardDistritos").classList.add("oculto");
-                document.getElementById("btnVerTodos").classList.add("oculto");
-                document.getElementById("formularioCard").classList.remove("oculto");
+
+                document.getElementById(
+                    "dashboardDepartamental"
+                ).classList.add("oculto");
+
+                document.getElementById(
+                    "cardDistritos"
+                ).classList.add("oculto");
+
+                document.getElementById(
+                    "btnVerTodos"
+                ).classList.add("oculto");
+
+                document.getElementById(
+                    "formularioCard"
+                ).classList.remove("oculto");
+
             }
+
         }
 
+        // ==========================================
+        // CARGAR DISTRITOS DISPONIBLES
+        // ==========================================
+
         async function cargarDistritosDisponibles() {
-            const rol = (sesion.rol || "").toLowerCase();
+
+            const rol = normalizar(sesion.rol);
 
             if (rol !== "departamental") {
                 return;
             }
 
             try {
-                const response = await fetch(`${API_URL}/Usuarios/listar`);
+
+                const response = await fetch(
+                    `${API_URL}/Usuarios/listar`
+                );
 
                 if (!response.ok) {
                     return;
@@ -378,50 +685,95 @@
 
                 distritosDisponibles = usuarios
                     .filter(u =>
-                        (u.rol || "").toLowerCase() === "distrital" &&
-                        normalizar(u.departamento) === normalizar(sesion.departamento)
+                        normalizar(u.rol) === "distrital" &&
+                        normalizar(u.departamento) ===
+                        normalizar(sesion.departamento)
                     )
                     .map(u => u.distrito)
                     .filter(d => d && d.trim() !== "");
 
-                distritosDisponibles = [...new Set(distritosDisponibles)]
-                    .sort((a, b) => a.localeCompare(b));
+                distritosDisponibles =
+                    obtenerUnicos(distritosDisponibles);
 
                 llenarSelectDistritos();
 
             } catch (error) {
-                console.error("Error cargando distritos disponibles", error);
+
+                console.error(
+                    "Error cargando distritos disponibles",
+                    error
+                );
+
             }
+
         }
+
+        // ==========================================
+        // LLENAR SELECT
+        // ==========================================
 
         function llenarSelectDistritos() {
-            const select = document.getElementById("distrito");
 
-            select.innerHTML = `<option value="">Seleccione distrito</option>`;
+            const select =
+                document.getElementById("distrito");
+
+            select.replaceChildren();
+
+            select.add(
+                new Option("Seleccione distrito", "")
+            );
 
             distritosDisponibles.forEach(d => {
-                select.innerHTML += `<option value="${d}">${d}</option>`;
+
+                select.add(new Option(d, d));
+
             });
+
         }
+
+        // ==========================================
+        // FIJAR UBICACION
+        // ==========================================
+
         function fijarUbicacion() {
-            const dep = document.getElementById("departamento");
-            const dis = document.getElementById("distrito");
+
+            const dep =
+                document.getElementById("departamento");
+
+            const dis =
+                document.getElementById("distrito");
 
             dep.readOnly = false;
-            dis.readOnly = false;
+            dis.disabled = false;
+
             dep.classList.remove("readonly");
             dis.classList.remove("readonly");
 
-            if ((sesion.rol || "").toLowerCase() === "departamental") {
-                dep.value = sesion.departamento || "";
-                dep.readOnly = true;
-                dep.classList.add("readonly");
-                dis.value = distritoSeleccionado || "";
-            }
-            else if ((sesion.rol || "").toLowerCase() === "distrital") {
+            if (normalizar(sesion.rol) === "departamental") {
+
                 dep.value = sesion.departamento || "";
 
-                dis.innerHTML = `<option value="${sesion.distrito || ""}">${sesion.distrito || ""}</option>`;
+                dep.readOnly = true;
+
+                dep.classList.add("readonly");
+
+                dis.value = distritoSeleccionado || "";
+
+            } else if (
+                normalizar(sesion.rol) === "distrital"
+            ) {
+
+                dep.value = sesion.departamento || "";
+
+                dis.replaceChildren();
+
+                dis.add(
+                    new Option(
+                        sesion.distrito || "",
+                        sesion.distrito || ""
+                    )
+                );
+
                 dis.value = sesion.distrito || "";
 
                 dep.readOnly = true;
@@ -429,350 +781,883 @@
 
                 dep.classList.add("readonly");
                 dis.classList.add("readonly");
+
             }
+
         }
 
+        // ==========================================
+        // CARGAR REGISTROS
+        // ==========================================
+
         async function cargarRegistros() {
-            const tabla = document.getElementById("tablaRegistros");
-            tabla.innerHTML = "<tr><td colspan='10'>Cargando...</td></tr>";
+
+            const tabla =
+                document.getElementById("tablaRegistros");
+
+            tabla.innerHTML =
+                "<tr><td colspan='10'>Cargando...</td></tr>";
 
             try {
+
                 let url = `${API_URL}/Registros/listar`;
 
-                if ((sesion.rol || "").toLowerCase() === "departamental") {
-                    url += `?rol=departamental&departamento=${encodeURIComponent(sesion.departamento || "")}`;
-                }
-                else if ((sesion.rol || "").toLowerCase() === "distrital") {
-                    url += `?rol=distrital&distrito=${encodeURIComponent(sesion.distrito || "")}`;
+                if (
+                    normalizar(sesion.rol) === "departamental"
+                ) {
+
+                    url +=
+                        `?rol=departamental&departamento=${encodeURIComponent(
+                            sesion.departamento || ""
+                        )
+                        }`;
+
+                } else if (
+                    normalizar(sesion.rol) === "distrital"
+                ) {
+
+                    url +=
+                        `?rol=distrital&distrito=${encodeURIComponent(
+                            sesion.distrito || ""
+                        )
+                        }`;
+
                 }
 
                 const response = await fetch(url);
 
                 if (!response.ok) {
-                    tabla.innerHTML = "<tr><td colspan='10'>Error al cargar registros</td></tr>";
+
+                    registrosGlobal = [];
+
+                    tabla.innerHTML =
+                        "<tr><td colspan='10'>" +
+                        "Error al cargar registros" +
+                        "</td></tr>";
+
                     return;
+
                 }
 
                 registrosGlobal = await response.json();
 
-                if ((sesion.rol || "").toLowerCase() === "departamental") {
+                if (
+                    normalizar(sesion.rol) === "departamental"
+                ) {
+
                     renderDashboardDepartamental();
+
                     renderDistritos();
-                    aplicarFiltroDistrito();
-                } else {
-                    renderTablaRegistros(registrosGlobal);
+
                 }
 
+                aplicarFiltroDistrito();
+
             } catch (error) {
+
                 console.error(error);
-                tabla.innerHTML = "<tr><td colspan='10'>Error al conectar con la API</td></tr>";
+
+                registrosGlobal = [];
+
+                tabla.innerHTML =
+                    "<tr><td colspan='10'>" +
+                    "Error al conectar con la API" +
+                    "</td></tr>";
+
             }
+
         }
+
+        // ==========================================
+        // DASHBOARD DEPARTAMENTAL
+        // ==========================================
 
         function renderDashboardDepartamental() {
-            const departamento = sesion.departamento || "";
 
-            document.getElementById("tituloDashboard").textContent =
+            const departamento =
+                sesion.departamento || "";
+
+            document.getElementById(
+                "tituloDashboard"
+            ).textContent =
                 "Dashboard de " + departamento;
 
-            document.getElementById("contadorDepartamento").textContent =
+            document.getElementById(
+                "contadorDepartamento"
+            ).textContent =
                 "Departamento: " + departamento;
 
-            const distritos = obtenerUnicos(registrosGlobal.map(r => r.distrito));
-            const comunidades = obtenerUnicos(registrosGlobal.map(r => r.comunidad));
+            const distritos = obtenerUnicos(
+                registrosGlobal.map(r => r.distrito)
+            );
 
-            document.getElementById("totalRegistros").textContent = registrosGlobal.length;
-            document.getElementById("totalDistritos").textContent = distritos.length;
-            document.getElementById("totalComunidades").textContent = comunidades.length;
-            document.getElementById("totalLideres").textContent = registrosGlobal.length;
+            const comunidades = obtenerUnicos(
+                registrosGlobal.map(r => r.comunidad)
+            );
+
+            document.getElementById(
+                "totalRegistros"
+            ).textContent =
+                registrosGlobal.length;
+
+            document.getElementById(
+                "totalDistritos"
+            ).textContent =
+                distritos.length;
+
+            document.getElementById(
+                "totalComunidades"
+            ).textContent =
+                comunidades.length;
+
         }
 
+        // ==========================================
+        // TARJETAS DE DISTRITOS
+        // ==========================================
+
         function renderDistritos() {
-            const contenedor = document.getElementById("contenedorDistritos");
-            contenedor.innerHTML = "";
 
-            const distritos = obtenerUnicos(registrosGlobal.map(r => r.distrito));
+            const contenedor =
+                document.getElementById(
+                    "contenedorDistritos"
+                );
 
-            document.getElementById("contadorDistritos").textContent =
+            contenedor.replaceChildren();
+
+            const distritos = obtenerUnicos(
+                registrosGlobal.map(r => r.distrito)
+            );
+
+            document.getElementById(
+                "contadorDistritos"
+            ).textContent =
                 distritos.length + " distritos";
 
             if (!distritos.length) {
-                contenedor.innerHTML = "<p>No hay distritos con registros todavía.</p>";
+
+                contenedor.textContent =
+                    "No hay distritos con registros todavía.";
+
                 return;
+
             }
 
             distritos.forEach(dis => {
+
                 const cantidad = registrosGlobal.filter(r =>
-                    normalizar(r.distrito) === normalizar(dis)
+                    normalizar(r.distrito) ===
+                    normalizar(dis)
                 ).length;
 
                 const div = document.createElement("div");
+
                 div.className = "district-card";
 
-                if (normalizar(distritoSeleccionado) === normalizar(dis)) {
+                if (
+                    normalizar(distritoSeleccionado) ===
+                    normalizar(dis)
+                ) {
+
                     div.classList.add("active");
+
                 }
 
-                div.addEventListener("click", function () {
+                div.addEventListener("click", () => {
+
                     seleccionarDistrito(dis);
+
                 });
 
-                div.innerHTML = `
-                    <h3>${dis}</h3>
-                    <p>${cantidad} registro(s)</p>
-                `;
+                const titulo = document.createElement("h3");
+
+                titulo.textContent = dis;
+
+                const total = document.createElement("p");
+
+                total.textContent =
+                    cantidad + " registro(s)";
+
+                div.append(titulo, total);
 
                 contenedor.appendChild(div);
+
             });
+
         }
+
+        // ==========================================
+        // SELECCIONAR DISTRITO
+        // ==========================================
 
         function seleccionarDistrito(dis) {
+
             distritoSeleccionado = dis;
+
+            document.getElementById(
+                "buscadorRegistros"
+            ).value = "";
+
             renderDistritos();
+
             aplicarFiltroDistrito();
 
-            document.getElementById("tituloListado").scrollIntoView({
+            document.getElementById(
+                "tituloListado"
+            ).scrollIntoView({
+
                 behavior: "smooth",
                 block: "start"
+
             });
+
         }
+
+        // ==========================================
+        // VER TODOS LOS DISTRITOS
+        // ==========================================
 
         function verTodosDistritos() {
+
             distritoSeleccionado = "";
+
+            document.getElementById(
+                "buscadorRegistros"
+            ).value = "";
+
             renderDistritos();
+
             aplicarFiltroDistrito();
+
         }
 
+        // ==========================================
+        // FILTRAR LISTADO
+        // ==========================================
+
         function aplicarFiltroDistrito() {
+
             let lista = registrosGlobal;
 
             if (distritoSeleccionado) {
+
                 lista = registrosGlobal.filter(r =>
-                    normalizar(r.distrito) === normalizar(distritoSeleccionado)
+                    normalizar(r.distrito) ===
+                    normalizar(distritoSeleccionado)
                 );
 
-                document.getElementById("tituloListado").textContent =
-                    "Registros de " + distritoSeleccionado;
-            } else {
-                document.getElementById("tituloListado").textContent =
-                    "Registros de " + (sesion.departamento || "departamento");
+            }
+
+            const ubicacion =
+                distritoSeleccionado ||
+                (
+                    normalizar(sesion.rol) === "distrital"
+                        ? sesion.distrito
+                        : sesion.departamento
+                );
+
+            document.getElementById(
+                "tituloListado"
+            ).textContent =
+                "Registros de " + (ubicacion || "");
+
+            const totalDisponible = lista.length;
+
+            const busqueda = normalizar(
+                document.getElementById(
+                    "buscadorRegistros"
+                ).value
+            );
+
+            if (busqueda) {
+
+                lista = lista.filter(r =>
+                    normalizar(
+                        Object.values(r).join(" ")
+                    ).includes(busqueda)
+                );
+
             }
 
             renderTablaRegistros(lista);
+
+            document.getElementById(
+                "contadorListado"
+            ).textContent =
+                "Mostrando: " +
+                lista.length +
+                " de " +
+                totalDisponible;
+
         }
+
+        // ==========================================
+        // LIMPIAR BUSCADOR
+        // ==========================================
+
+        function limpiarBuscador() {
+
+            document.getElementById(
+                "buscadorRegistros"
+            ).value = "";
+
+            aplicarFiltroDistrito();
+
+        }
+
+        // ==========================================
+        // MOSTRAR FORMULARIO
+        // ==========================================
 
         function mostrarFormulario() {
-            document.getElementById("formularioCard").classList.remove("oculto");
-            document.getElementById("formularioCard").scrollIntoView({
+
+            limpiarFormulario();
+
+            document.getElementById(
+                "formularioCard"
+            ).classList.remove("oculto");
+
+            document.getElementById(
+                "formularioCard"
+            ).scrollIntoView({
+
                 behavior: "smooth",
                 block: "start"
+
             });
+
         }
+
+        // ==========================================
+        // RENDERIZAR TABLA
+        // ==========================================
 
         function renderTablaRegistros(data) {
-            const tabla = document.getElementById("tablaRegistros");
-            document.getElementById("contadorListado").textContent =
+
+            const tabla =
+                document.getElementById("tablaRegistros");
+
+            document.getElementById(
+                "contadorListado"
+            ).textContent =
                 "Mostrando: " + data.length;
 
+            tabla.replaceChildren();
+
             if (!data.length) {
-                tabla.innerHTML = "<tr><td colspan='10'>No hay registros</td></tr>";
+
+                tabla.innerHTML =
+                    "<tr><td colspan='10'>" +
+                    "No se encontraron registros" +
+                    "</td></tr>";
+
                 return;
+
             }
 
-            tabla.innerHTML = "";
+            const fragmento =
+                document.createDocumentFragment();
 
             data.forEach(r => {
-                tabla.innerHTML += `
-                    <tr>
-                        <td>${r.id}</td>
-                        <td>${r.nombres || ""}</td>
-                        <td>${r.apellidos || ""}</td>
-                        <td>${r.dui || ""}</td>
-                        <td>${r.telefono || ""}</td>
-                        <td>${r.cargo || ""}</td>
-                        <td>${r.comunidad || ""}</td>
-                        <td>${r.departamento || ""}</td>
-                        <td>${r.distrito || ""}</td>
-                        <td>
-                            <button onclick='editarRegistro(${JSON.stringify(r).replace(/'/g, "&apos;")})'>Editar</button>
-                            <button class="danger" onclick="eliminarRegistro(${r.id})">Eliminar</button>
-                        </td>
-                    </tr>
-                `;
+
+                const fila = document.createElement("tr");
+
+                const valores = [
+                    r.id,
+                    r.nombres,
+                    r.apellidos,
+                    r.dui,
+                    r.telefono,
+                    r.cargo,
+                    r.comunidad,
+                    r.departamento,
+                    r.distrito
+                ];
+
+                valores.forEach(valor => {
+
+                    const celda =
+                        document.createElement("td");
+
+                    celda.textContent = valor ?? "";
+
+                    fila.appendChild(celda);
+
+                });
+
+                const acciones =
+                    document.createElement("td");
+
+                const editar =
+                    document.createElement("button");
+
+                editar.textContent = "Editar";
+
+                editar.addEventListener("click", () => {
+
+                    editarRegistro(r);
+
+                });
+
+                const eliminar =
+                    document.createElement("button");
+
+                eliminar.textContent = "Eliminar";
+
+                eliminar.className = "danger";
+
+                eliminar.addEventListener("click", () => {
+
+                    eliminarRegistro(r.id);
+
+                });
+
+                acciones.append(editar, eliminar);
+
+                fila.appendChild(acciones);
+
+                fragmento.appendChild(fila);
+
             });
+
+            tabla.appendChild(fragmento);
+
         }
 
+        // ==========================================
+        // GUARDAR REGISTRO
+        // ==========================================
+
         async function guardarRegistro() {
-            const id = document.getElementById("registroId").value;
-            const mensaje = document.getElementById("mensaje");
+
+            const id =
+                document.getElementById("registroId").value;
+
+            const mensaje =
+                document.getElementById("mensaje");
 
             const data = {
-                nombres: document.getElementById("nombres").value.trim(),
-                apellidos: document.getElementById("apellidos").value.trim(),
-                dui: document.getElementById("dui").value.trim(),
-                telefono: document.getElementById("telefono").value.trim(),
-                cargo: document.getElementById("cargo").value.trim(),
-                comunidad: document.getElementById("comunidad").value.trim(),
-                departamento: document.getElementById("departamento").value.trim(),
-                distrito: document.getElementById("distrito").value.trim()
+
+                nombres:
+                    document.getElementById(
+                        "nombres"
+                    ).value.trim(),
+
+                apellidos:
+                    document.getElementById(
+                        "apellidos"
+                    ).value.trim(),
+
+                dui:
+                    document.getElementById(
+                        "dui"
+                    ).value.trim(),
+
+                telefono:
+                    document.getElementById(
+                        "telefono"
+                    ).value.trim(),
+
+                cargo:
+                    document.getElementById(
+                        "cargo"
+                    ).value.trim(),
+
+                comunidad:
+                    document.getElementById(
+                        "comunidad"
+                    ).value.trim(),
+
+                departamento:
+                    document.getElementById(
+                        "departamento"
+                    ).value.trim(),
+
+                distrito:
+                    document.getElementById(
+                        "distrito"
+                    ).value.trim()
+
             };
 
             mensaje.textContent = "";
             mensaje.className = "msg";
 
-            if ((sesion.rol || "").toLowerCase() === "departamental") {
-                data.departamento = sesion.departamento || "";
+            if (
+                normalizar(sesion.rol) === "departamental"
+            ) {
+
+                data.departamento =
+                    sesion.departamento || "";
+
             }
 
-            if ((sesion.rol || "").toLowerCase() === "distrital") {
-                data.departamento = sesion.departamento || "";
-                data.distrito = sesion.distrito || "";
+            if (
+                normalizar(sesion.rol) === "distrital"
+            ) {
+
+                data.departamento =
+                    sesion.departamento || "";
+
+                data.distrito =
+                    sesion.distrito || "";
+
             }
 
-            if (!data.nombres || !data.apellidos || !data.dui || !data.departamento || !data.distrito) {
-                mensaje.textContent = "Completa nombres, apellidos, DUI, departamento y distrito.";
+            if (
+                !data.nombres ||
+                !data.apellidos ||
+                !data.dui ||
+                !data.departamento ||
+                !data.distrito
+            ) {
+
+                mensaje.textContent =
+                    "Completa nombres, apellidos, DUI, " +
+                    "departamento y distrito.";
+
                 mensaje.classList.add("error");
+
+                return;
+
+            }
+
+            try {
+
+                let response;
+
+                if (id) {
+
+                    response = await fetch(
+                        `${API_URL}/Registros/editar/${id}`,
+                        {
+
+                            method: "PUT",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify(data)
+
+                        }
+                    );
+
+                } else {
+
+                    response = await fetch(
+                        `${API_URL}/Registros/crear`,
+                        {
+
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify(data)
+
+                        }
+                    );
+
+                }
+
+                const result = await response.json();
+
+                if (response.ok) {
+
+                    mensaje.textContent =
+                        result.mensaje ||
+                        "Operación realizada correctamente";
+
+                    mensaje.classList.add("ok");
+
+                    limpiarFormulario();
+
+                    cargarRegistros();
+
+                } else {
+
+                    mensaje.textContent =
+                        result.mensaje ||
+                        "No se pudo guardar";
+
+                    mensaje.classList.add("error");
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+                mensaje.textContent =
+                    "Error al conectar con la API";
+
+                mensaje.classList.add("error");
+
+            }
+
+        }
+
+        // ==========================================
+        // EDITAR REGISTRO
+        // ==========================================
+
+        function editarRegistro(r) {
+
+            document.getElementById(
+                "formularioCard"
+            ).classList.remove("oculto");
+
+            document.getElementById(
+                "registroId"
+            ).value = r.id || "";
+
+            document.getElementById(
+                "nombres"
+            ).value = r.nombres || "";
+
+            document.getElementById(
+                "apellidos"
+            ).value = r.apellidos || "";
+
+            document.getElementById(
+                "dui"
+            ).value = r.dui || "";
+
+            document.getElementById(
+                "telefono"
+            ).value = r.telefono || "";
+
+            document.getElementById(
+                "cargo"
+            ).value = r.cargo || "";
+
+            document.getElementById(
+                "comunidad"
+            ).value = r.comunidad || "";
+
+            document.getElementById(
+                "departamento"
+            ).value = r.departamento || "";
+
+            document.getElementById(
+                "tituloFormulario"
+            ).textContent = "Editar persona";
+
+            fijarUbicacion();
+
+            if (
+                normalizar(sesion.rol) === "departamental"
+            ) {
+
+                const select =
+                    document.getElementById("distrito");
+
+                const distritoExistente =
+                    Array.from(select.options).find(o =>
+                        normalizar(o.value) ===
+                        normalizar(r.distrito)
+                    );
+
+                if (distritoExistente) {
+
+                    select.value =
+                        distritoExistente.value;
+
+                } else if (r.distrito) {
+
+                    select.add(
+                        new Option(r.distrito, r.distrito)
+                    );
+
+                    select.value = r.distrito;
+
+                }
+
+            }
+
+            document.getElementById(
+                "formularioCard"
+            ).scrollIntoView({
+
+                behavior: "smooth",
+                block: "start"
+
+            });
+
+        }
+
+        // ==========================================
+        // ELIMINAR REGISTRO
+        // ==========================================
+
+        async function eliminarRegistro(id) {
+
+            if (
+                !confirm(
+                    "¿Seguro que deseas eliminar este registro?"
+                )
+            ) {
                 return;
             }
 
             try {
-                let response;
 
-                if (id) {
-                    response = await fetch(`${API_URL}/Registros/editar/${id}`, {
-                        method: "PUT",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(data)
-                    });
-                } else {
-                    response = await fetch(`${API_URL}/Registros/crear`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(data)
-                    });
-                }
+                const response = await fetch(
+                    `${API_URL}/Registros/eliminar/${id}`,
+                    {
+
+                        method: "DELETE"
+
+                    }
+                );
 
                 const result = await response.json();
 
                 if (response.ok) {
-                    mensaje.textContent = result.mensaje || "Operación realizada correctamente";
-                    mensaje.classList.add("ok");
-                    limpiarFormulario();
+
+                    alert(
+                        result.mensaje ||
+                        "Registro eliminado correctamente"
+                    );
+
                     cargarRegistros();
+
                 } else {
-                    mensaje.textContent = result.mensaje || "No se pudo guardar";
-                    mensaje.classList.add("error");
+
+                    alert(
+                        result.mensaje ||
+                        "No se pudo eliminar"
+                    );
+
                 }
 
             } catch (error) {
+
                 console.error(error);
-                mensaje.textContent = "Error al conectar con la API";
-                mensaje.classList.add("error");
-            }
-        }
 
-        function editarRegistro(r) {
-            document.getElementById("formularioCard").classList.remove("oculto");
-
-            document.getElementById("registroId").value = r.id || "";
-            document.getElementById("nombres").value = r.nombres || "";
-            document.getElementById("apellidos").value = r.apellidos || "";
-            document.getElementById("dui").value = r.dui || "";
-            document.getElementById("telefono").value = r.telefono || "";
-            document.getElementById("cargo").value = r.cargo || "";
-            document.getElementById("comunidad").value = r.comunidad || "";
-            document.getElementById("departamento").value = r.departamento || "";
-            document.getElementById("distrito").value = r.distrito || "";
-
-            document.getElementById("tituloFormulario").textContent = "Editar persona";
-
-            if ((sesion.rol || "").toLowerCase() === "departamental") {
-                document.getElementById("departamento").value = sesion.departamento || "";
-            }
-
-            if ((sesion.rol || "").toLowerCase() === "distrital") {
-                document.getElementById("departamento").value = sesion.departamento || "";
-                document.getElementById("distrito").value = sesion.distrito || "";
-            }
-
-            fijarUbicacion();
-
-            document.getElementById("formularioCard").scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-        }
-
-        async function eliminarRegistro(id) {
-            if (!confirm("¿Seguro que deseas eliminar este registro?")) return;
-
-            try {
-                const response = await fetch(`${API_URL}/Registros/eliminar/${id}`, {
-                    method: "DELETE"
-                });
-
-                const result = await response.json();
-
-                if (response.ok) {
-                    alert(result.mensaje || "Registro eliminado correctamente");
-                    cargarRegistros();
-                } else {
-                    alert(result.mensaje || "No se pudo eliminar");
-                }
-            } catch (error) {
-                console.error(error);
                 alert("Error al conectar con la API");
+
             }
+
         }
+
+        // ==========================================
+        // LIMPIAR FORMULARIO
+        // ==========================================
 
         function limpiarFormulario() {
-            document.getElementById("registroId").value = "";
-            document.getElementById("nombres").value = "";
-            document.getElementById("apellidos").value = "";
-            document.getElementById("dui").value = "";
-            document.getElementById("telefono").value = "";
-            document.getElementById("cargo").value = "";
-            document.getElementById("comunidad").value = "";
-            document.getElementById("tituloFormulario").textContent = "Agregar persona";
 
-            if ((sesion.rol || "").toLowerCase() === "admin") {
-                document.getElementById("departamento").value = "";
-                document.getElementById("distrito").value = "";
-            } else {
-                fijarUbicacion();
-            }
+            const campos = [
 
-            if ((sesion.rol || "").toLowerCase() === "departamental") {
-                document.getElementById("formularioCard").classList.add("oculto");
-            }
-        }
+                "registroId",
+                "nombres",
+                "apellidos",
+                "dui",
+                "telefono",
+                "cargo",
+                "comunidad"
 
-        function cerrarSesion() {
-            localStorage.removeItem("usuario");
-            window.location.href = "index.html";
-        }
+            ];
 
-        function obtenerUnicos(lista) {
-            const mapa = {};
+            campos.forEach(campo => {
 
-            lista.forEach(item => {
-                const valor = (item || "").toString().trim();
-                if (valor) {
-                    mapa[normalizar(valor)] = valor;
-                }
+                document.getElementById(campo).value = "";
+
             });
 
-            return Object.values(mapa).sort((a, b) => a.localeCompare(b));
+            document.getElementById(
+                "tituloFormulario"
+            ).textContent = "Agregar persona";
+
+            if (normalizar(sesion.rol) === "admin") {
+
+                document.getElementById(
+                    "departamento"
+                ).value = "";
+
+                document.getElementById(
+                    "distrito"
+                ).value = "";
+
+            } else {
+
+                fijarUbicacion();
+
+            }
+
+            if (
+                normalizar(sesion.rol) === "departamental"
+            ) {
+
+                document.getElementById(
+                    "formularioCard"
+                ).classList.add("oculto");
+
+            }
+
         }
 
+        // ==========================================
+        // CERRAR SESION
+        // ==========================================
+
+        function cerrarSesion() {
+
+            localStorage.removeItem("usuario");
+
+            window.location.href = "index.html";
+
+        }
+
+        // ==========================================
+        // OBTENER VALORES UNICOS
+        // ==========================================
+
+        function obtenerUnicos(lista) {
+
+            const mapa = new Map();
+
+            lista.forEach(item => {
+
+                const valor =
+                    (item ?? "").toString().trim();
+
+                if (valor) {
+
+                    mapa.set(
+                        normalizar(valor),
+                        valor
+                    );
+
+                }
+
+            });
+
+            return Array.from(
+                mapa.values()
+            ).sort((a, b) => a.localeCompare(b));
+
+        }
+
+        // ==========================================
+        // NORMALIZAR TEXTO
+        // ==========================================
+
         function normalizar(texto) {
-            return (texto || "")
+
+            return (texto ?? "")
                 .toString()
                 .trim()
                 .toLowerCase()
                 .normalize("NFD")
                 .replace(/[\u0300-\u036f]/g, "");
+
         }
+
     </script>
 
 </body>
